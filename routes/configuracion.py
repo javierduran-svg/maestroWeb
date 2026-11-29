@@ -44,6 +44,31 @@ def index():
     return send_file(Path(current_app.root_path) / 'app.html')
 
 
+_PWA_DIR = Path(__file__).resolve().parent.parent / 'pwa'
+
+
+@bp.route('/manifest.webmanifest')
+def pwa_manifest():
+    return send_file(_PWA_DIR / 'manifest.webmanifest', mimetype='application/manifest+json')
+
+
+@bp.route('/sw.js')
+def pwa_service_worker():
+    resp = send_file(_PWA_DIR / 'sw.js', mimetype='application/javascript')
+    resp.headers['Cache-Control'] = 'no-cache'
+    resp.headers['Service-Worker-Allowed'] = '/'
+    return resp
+
+
+@bp.route('/icons/<path:nombre>')
+def pwa_icon(nombre):
+    path = (_PWA_DIR / 'icons' / secure_filename(nombre)).resolve()
+    icons = (_PWA_DIR / 'icons').resolve()
+    if path.parent != icons or not path.is_file():
+        abort(404)
+    return send_file(path, mimetype='image/png', max_age=86400)
+
+
 @bp.route('/api/auth/login', methods=['POST'])
 def auth_login():
     data = request.json or {}

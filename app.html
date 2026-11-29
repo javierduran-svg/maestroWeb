@@ -2,8 +2,15 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="bgreen">
     <title>bgreen.ERP</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314a39a'/%3E%3Cstop offset='1' stop-color='%230f5f5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M8 24C8 14.6 14.6 8 24 8c0 9.4-6.6 16-16 16z' fill='%23fff'/%3E%3Cpath d='M8.8 23.2L17 15' stroke='%230f7b78' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='24.5' cy='24.5' r='3' fill='%23f28c28'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1362,75 +1369,334 @@
         .proyecto-status-bar { height: 6px; border-radius: 3px; background: #e9ecef; overflow: hidden; display: flex; }
         .proyecto-status-bar .hecho { background: var(--teal-green); }
         .proyecto-status-bar .pendiente { background: #dee2e6; }
-        .gestion-status-icon { cursor: pointer; font-size: 0.85rem; width: 1.25rem; min-width: 1.25rem; text-align: center; display: inline-flex; align-items: center; justify-content: center; }
-        .gestion-status-icon:hover { opacity: 0.75; }
         .gestion-row-clickable { cursor: pointer; }
-        .gestion-entrega-tareas-row td { background: #f8f9fa; border-top: none; }
-        .gestion-entrega-tareas-wrap { background: #f8f9fa; border-top: 1px solid #e9ecef; padding: 0; }
-        .gestion-proximas-table { table-layout: fixed; width: 100%; }
-        .gestion-proximas-table col.col-chevron { width: 2.25rem; }
-        .gestion-proximas-table col.col-status { width: 3.5rem; }
-        .gestion-proximas-table col.col-fecha { width: 7.25rem; }
-        .gestion-proximas-table col.col-meta { width: 18%; }
-        .gestion-proximas-table col.col-asignado { width: 20%; }
-        .gestion-proximas-table .col-chevron {
-            width: 2.25rem; min-width: 2.25rem; max-width: 2.25rem;
-            padding-left: 0.35rem; padding-right: 0.35rem;
-            text-align: center; vertical-align: middle; overflow: visible;
+        #gestion-proximas-card {
+            --cu-ink: #292d34;
+            --cu-muted: #8b95a1;
+            --cu-line: #eceef1;
+            --cu-hover: #f6f7f9;
+            --cu-purple: #7b68ee;
+            --cu-green: #008844;
+            --cu-red: #e5484d;
+            --cu-today: #e6a100;
+            --cu-open: #87909e;
+            font-family: Inter, Roboto, sans-serif;
         }
-        .gestion-proximas-table .col-status {
-            width: 3.5rem; min-width: 3.5rem; max-width: 3.5rem;
-            padding-left: 0.35rem; padding-right: 0.35rem;
-            text-align: center; vertical-align: middle; overflow: visible;
+        #gestion-proximas-card .gestion-proximas-filtros-top {
+            background: #fff !important;
+            border-bottom: 1px solid var(--cu-line) !important;
         }
-        .gestion-proximas-table .col-chevron .btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 1.5rem; height: 1.5rem; min-width: 1.5rem; line-height: 1;
+        #gestion-proximas-card .cu-list {
+            table-layout: fixed;
+            width: 100%;
+            min-width: 680px;
+            margin: 0;
+            border-collapse: collapse;
+            --bs-table-bg: #fff;
+            --bs-table-hover-bg: var(--cu-hover);
+            --bs-table-border-color: transparent;
+            font-family: Inter, Roboto, sans-serif;
+            color: var(--cu-ink);
         }
-        #gestion-proximas-card .mov-filtro,
-        #gestion-proximas-card .mov-filtro.form-select { min-width: 0; }
-        .gestion-proximas-tareas-table { table-layout: fixed; width: 100%; margin: 0; background: transparent; }
-        .gestion-proximas-tareas-table col.col-chevron { width: 2.25rem; }
-        .gestion-proximas-tareas-table col.col-status { width: 3.5rem; }
-        .gestion-proximas-tareas-table col.col-fecha { width: 7.25rem; }
-        .gestion-proximas-tareas-table col.col-meta { width: 18%; }
-        .gestion-proximas-tareas-table col.col-asignado { width: 20%; }
-        .gestion-proximas-tareas-table td { border: none; vertical-align: middle; }
-        .gestion-proximas-tareas-table .col-chevron {
-            width: 2.25rem; min-width: 2.25rem; max-width: 2.25rem;
-            padding-left: 0.35rem; padding-right: 0.35rem;
-            text-align: center; overflow: visible;
+        #gestion-proximas-card col.col-asignado { width: 20%; }
+        #gestion-proximas-card col.col-fecha { width: 8.4rem; }
+        #gestion-proximas-card col.col-estado { width: 7.7rem; }
+        #gestion-proximas-card .cu-list thead tr:first-child th {
+            background: #fff;
+            color: var(--cu-muted);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            text-transform: none;
+            border-bottom: none;
+            padding: 10px 10px 2px;
         }
-        .gestion-proximas-tareas-table .col-status {
-            width: 3.5rem; min-width: 3.5rem; max-width: 3.5rem;
-            padding-left: 0.35rem; padding-right: 0.35rem;
-            text-align: center; overflow: visible;
+        #gestion-proximas-card .cu-list thead tr.mov-filtros th {
+            background: #fff;
+            padding: 4px 8px 8px;
+            border-bottom: 1px solid var(--cu-line);
         }
-        .gestion-tarea-row:hover td { background: rgba(15, 123, 120,0.06); }
-        .gestion-entrega-row .col-chevron,
-        .gestion-entrega-row .col-status,
-        .gestion-tarea-row .col-status { cursor: pointer; }
-        #gestion-proximas-card .gestion-proximas-table .cell-edit,
-        #gestion-proximas-card .gestion-proximas-tareas-table .cell-edit,
-        #gestion-proximas-card .gestion-proximas-table .cell-edit.form-select,
-        #gestion-proximas-card .gestion-proximas-tareas-table .cell-edit.form-select {
-            min-width: 0; width: 100%; max-width: 100%;
-            padding: 0.1rem 0.28rem; font-size: 0.75rem; min-height: 1.35rem;
+        #gestion-proximas-card .cu-list .mov-filtro,
+        #gestion-proximas-card .cu-list .mov-filtro.form-select {
+            min-width: 0;
+            width: 100%;
+            height: 28px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background-color: var(--cu-hover);
+            color: var(--cu-ink);
+            font-family: Inter, Roboto, sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            box-shadow: none;
+        }
+        #gestion-proximas-card .cu-list .mov-filtro:focus,
+        #gestion-proximas-card .cu-list .mov-filtro.form-select:focus {
+            background-color: #fff;
+            border-color: var(--cu-purple);
+            box-shadow: 0 0 0 2px rgba(123, 104, 238, 0.16);
+        }
+        #gestion-proximas-card .cu-list.mov-th-sort,
+        #gestion-proximas-card .cu-list .mov-th-sort:hover { background: #fff; }
+        #gestion-proximas-card .cu-list .mov-th-sort.active { color: var(--cu-ink); }
+        #gestion-proximas-card .cu-list .mov-th-sort.active .sort-icon { color: var(--cu-purple); }
+        #gestion-proximas-card .cu-list tbody td {
+            border-top: none;
+            border-bottom: 1px solid var(--cu-line);
+            background: #fff;
+            padding: 4px 8px;
+            vertical-align: middle;
+        }
+        #gestion-proximas-card .cu-list tr.cu-row:hover > td { background: var(--cu-hover); }
+        #gestion-proximas-card tr.gestion-entrega-tareas-row > td {
+            padding: 0 !important;
+            background: #fff;
+            border-bottom: 1px solid var(--cu-line);
+        }
+        #gestion-proximas-card tr.gestion-entrega-tareas-row:hover > td { background: #fff; }
+        #gestion-proximas-card .gestion-entrega-tareas-wrap { background: transparent; padding: 0; }
+        #gestion-proximas-card .gestion-proximas-tareas-table td { border-bottom-color: transparent; }
+        #gestion-proximas-card .gestion-proximas-tareas-table tr.cu-row:hover > td { background: var(--cu-hover); }
+        #gestion-proximas-card tr.cu-group td {
+            cursor: pointer;
+            background: #f7f8fa;
+            border-bottom: 1px solid var(--cu-line);
+            border-left: 3px solid var(--cu-group, var(--cu-purple));
+            padding: 0;
+        }
+        #gestion-proximas-card tr.cu-group:hover td { background: #f1f2f5 !important; }
+        #gestion-proximas-card .cu-group-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 36px;
+            padding: 7px 12px 7px 8px;
+        }
+        #gestion-proximas-card .cu-group-chevron { width: 14px; font-size: 10px; color: #6b7280; text-align: center; }
+        #gestion-proximas-card .cu-group-dot {
+            width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0;
+            background: var(--cu-group, var(--cu-purple));
+        }
+        #gestion-proximas-card .cu-group-name { font-size: 13px; font-weight: 650; color: var(--cu-ink); }
+        #gestion-proximas-card .cu-group-meta {
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--cu-muted);
+            font-variant-numeric: tabular-nums;
+        }
+        #gestion-proximas-card .cu-name-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            position: relative;
+        }
+        #gestion-proximas-card .cu-sub .cu-name-line { padding-left: 52px; }
+        #gestion-proximas-card .cu-sub .cu-name-line::before {
+            content: '';
+            position: absolute;
+            left: 22px;
+            top: -12px;
+            bottom: -12px;
+            width: 1px;
+            background: #d7dbe0;
+        }
+        #gestion-proximas-card .cu-sub .cu-name .cell-edit { font-weight: 450; }
+        #gestion-proximas-card .cu-name-field { flex: 1; min-width: 0; }
+        #gestion-proximas-card .cu-context {
+            margin: 1px 0 2px 52px;
+            font-size: 11px;
+            line-height: 1.2;
+            color: var(--cu-muted);
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #gestion-proximas-card .cu-expand,
+        #gestion-proximas-card .cu-status-btn {
+            border: 0;
+            background: transparent;
+            width: 18px;
+            height: 18px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--cu-muted);
+        }
+        #gestion-proximas-card .cu-expand:hover { background: #eceef1; color: var(--cu-ink); }
+        #gestion-proximas-card .cu-expand i { font-size: 10px; }
+        #gestion-proximas-card .cu-status {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            border: 1.75px solid var(--cu-open);
+            background: #fff;
+            box-sizing: border-box;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #gestion-proximas-card .cu-status-progress {
+            border-color: var(--cu-purple);
+            background: linear-gradient(180deg, #fff 46%, var(--cu-purple) 46%);
+        }
+        #gestion-proximas-card .cu-status-done {
+            background: var(--cu-green);
+            border-color: var(--cu-green);
+        }
+        #gestion-proximas-card .cu-status-done::after,
+        #gestion-proximas-card .cu-status-btn:hover .cu-status-open::after {
+            content: '';
+            width: 7px;
+            height: 4px;
+            border-left: 1.6px solid #fff;
+            border-bottom: 1.6px solid #fff;
+            transform: rotate(-45deg) translate(0.5px, -1px);
+        }
+        #gestion-proximas-card .cu-status-btn:hover .cu-status-open {
+            border-color: var(--cu-green);
+            background: rgba(0, 136, 68, 0.12);
+        }
+        #gestion-proximas-card .cu-status-btn:hover .cu-status-open::after { border-color: var(--cu-green); }
+        #gestion-proximas-card .cu-subcount {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            color: var(--cu-muted);
+            background: #f3f4f6;
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-size: 11px;
+            font-weight: 650;
+            line-height: 1.45;
+        }
+        #gestion-proximas-card .cu-subcount i { font-size: 9px; }
+        #gestion-proximas-card .cu-list .cell-edit,
+        #gestion-proximas-card .cu-list .cell-edit.form-select {
+            min-width: 0;
+            width: 100%;
+            max-width: 100%;
+            height: 26px;
+            min-height: 26px;
+            padding: 2px 6px;
+            border: 1px solid transparent;
+            border-radius: 4px;
             background-color: transparent;
+            box-shadow: none;
+            color: var(--cu-ink);
+            font-family: Inter, Roboto, sans-serif;
+            font-size: 13px;
+            font-weight: 550;
         }
-        #gestion-proximas-card .gestion-proximas-table .cell-edit.form-select,
-        #gestion-proximas-card .gestion-proximas-tareas-table .cell-edit.form-select {
-            padding-right: 1.35rem;
-            background-position: right 0.2rem center;
-        }
-        #gestion-proximas-card .gestion-proximas-table .cell-edit:focus,
-        #gestion-proximas-card .gestion-proximas-tareas-table .cell-edit:focus,
-        #gestion-proximas-card .gestion-proximas-table .cell-edit.form-select:focus,
-        #gestion-proximas-card .gestion-proximas-tareas-table .cell-edit.form-select:focus {
+        #gestion-proximas-card .cu-list .cell-edit:hover {
+            border-color: #e4e7eb;
             background-color: #fff;
         }
-        #gestion-proximas-card .gestion-proximas-table .cell-edit-date,
-        #gestion-proximas-card .gestion-proximas-tareas-table .cell-edit-date { min-width: 0; width: 100%; }
+        #gestion-proximas-card .cu-list .cell-edit:focus,
+        #gestion-proximas-card .cu-list .cell-edit.form-select:focus {
+            border-color: var(--cu-purple);
+            background-color: #fff;
+            box-shadow: 0 0 0 2px rgba(123, 104, 238, 0.16);
+        }
+        #gestion-proximas-card tr.cu-done .cu-name .cell-edit {
+            text-decoration: line-through;
+            color: #98a1ab;
+            font-weight: 450;
+        }
+        #gestion-proximas-card .cu-assignee {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        #gestion-proximas-card .cu-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1;
+        }
+        #gestion-proximas-card .cu-avatar-empty {
+            background: transparent;
+            color: #b0b7c0;
+            border: 1.5px dashed #c5ccd4;
+            font-size: 10px;
+        }
+        #gestion-proximas-card .cu-assignee .cell-edit.form-select {
+            padding-left: 0;
+            padding-right: 1.35rem;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #3c4450;
+            background-position: right 0.15rem center;
+        }
+        #gestion-proximas-card .cu-fecha-inner {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+        }
+        #gestion-proximas-card .cu-fecha-ico { color: #9aa3ad; font-size: 12px; flex-shrink: 0; }
+        #gestion-proximas-card .cu-fecha .cell-edit-date {
+            flex: 1;
+            min-width: 0;
+            width: auto;
+            padding-left: 2px;
+            font-size: 12px;
+            font-weight: 650;
+            color: #656f7d;
+            font-variant-numeric: tabular-nums;
+        }
+        #gestion-proximas-card .cu-fecha-overdue .cu-fecha-ico,
+        #gestion-proximas-card .cu-fecha-overdue .cell-edit-date { color: var(--cu-red); }
+        #gestion-proximas-card .cu-fecha-hoy .cu-fecha-ico,
+        #gestion-proximas-card .cu-fecha-hoy .cell-edit-date { color: var(--cu-today); }
+        #gestion-proximas-card .cu-fecha-fuera:not(.cu-fecha-overdue):not(.cu-fecha-hoy) .cell-edit-date { color: #a8b0b8; font-weight: 500; }
+        #gestion-proximas-card tr.cu-done .cu-fecha-ico,
+        #gestion-proximas-card tr.cu-done .cu-fecha .cell-edit-date { color: #a8b0b8; font-weight: 500; }
+        #gestion-proximas-card .col-status { cursor: pointer; }
+        #gestion-proximas-card .cu-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 6.4rem;
+            height: 22px;
+            padding: 0 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #fff;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        #gestion-proximas-card .cu-pill-open { background: var(--cu-open); }
+        #gestion-proximas-card .cu-pill-progress { background: var(--cu-purple); }
+        #gestion-proximas-card .cu-pill-done { background: var(--cu-green); }
+        #gestion-proximas-card .col-status:hover .cu-pill { filter: brightness(1.06); }
+        #gestion-proximas-card tr.cu-empty td,
+        #gestion-proximas-card tr.cu-empty-sub td {
+            color: var(--cu-muted);
+            font-size: 12px;
+            border-bottom: none;
+        }
+        #gestion-proximas-card tr.cu-empty-sub td { padding: 8px 8px 8px 68px !important; text-align: left !important; }
+        #gestion-proximas-card tr.fila-guardado-ok > td { animation: filaGuardadoFlash 0.9s ease; }
         .chart-box-waterfall { position: relative; height: 280px; }
         .tabla-scroll-wrap {
             max-height: var(--tabla-scroll-max, calc(100vh - 12.5rem));
@@ -1508,16 +1774,39 @@
         #tabla-liquidaciones-grid.liq-modo-planilla th { white-space: nowrap; }
         #tabla-liquidaciones-grid.liq-modo-planilla th.liq-sep,
         #tabla-liquidaciones-grid.liq-modo-planilla td.liq-sep { border-left: 2px solid #e3e7eb; }
+        #tabla-liquidaciones-grid.liq-modo-resumen {
+            table-layout: fixed;
+            width: calc(16.5rem + 8rem + (7.5rem * 12) + 8.5rem);
+            min-width: calc(16.5rem + 8rem + (7.5rem * 12) + 8.5rem);
+            font-variant-numeric: tabular-nums;
+        }
+        #tabla-liquidaciones-grid.liq-modo-resumen col.liq-c-persona { width: 16.5rem; }
+        #tabla-liquidaciones-grid.liq-modo-resumen col.liq-c-rut { width: 8rem; }
+        #tabla-liquidaciones-grid.liq-modo-resumen col.liq-c-mes { width: 7.5rem; }
+        #tabla-liquidaciones-grid.liq-modo-resumen col.liq-c-total { width: 8.5rem; }
         #tabla-liquidaciones-grid.liq-modo-resumen th,
         #tabla-liquidaciones-grid.liq-modo-resumen td { white-space: nowrap; }
+        #tabla-liquidaciones-grid.liq-modo-resumen th:nth-child(n+3),
+        #tabla-liquidaciones-grid.liq-modo-resumen td:nth-child(n+3) {
+            padding-left: 0.35rem;
+            padding-right: 0.4rem;
+        }
         #tabla-liquidaciones-grid.liq-modo-resumen th:first-child,
         #tabla-liquidaciones-grid.liq-modo-resumen td:first-child {
             position: sticky;
             left: 0;
             z-index: 1;
-            min-width: 11rem;
             background: rgba(255, 255, 255, 0.5);
             box-shadow: 1px 0 0 #dee2e6;
+        }
+        #tabla-liquidaciones-grid.liq-modo-resumen thead th:first-child,
+        #tabla-liquidaciones-grid.liq-modo-resumen tbody td:first-child {
+            min-width: 16.5rem;
+            max-width: 16.5rem;
+        }
+        #tabla-liquidaciones-grid.liq-modo-resumen tbody td:first-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         #tabla-liquidaciones-grid.liq-modo-resumen thead th:first-child { z-index: 4; background: #f1f3f5; }
         #tabla-liquidaciones-grid.liq-modo-resumen tfoot td:first-child { background: #f8f9fa; }
@@ -1869,12 +2158,7 @@
         .avatar-round-md.avatar-placeholder { font-size: 1.125rem; }
         .avatar-round-lg.avatar-placeholder { font-size: 2.25rem; }
         .navbar-user .avatar-round { margin-right: 0.35rem; }
-        .gestion-proyecto-header td {
-            cursor: pointer;
-            font-size: 0.85rem;
-            border-top: 2px solid #dee2e6;
-        }
-        .gestion-proyecto-header:hover td { background: #e9ecef !important; }
+        .gestion-proyecto-header td { cursor: pointer; }
         #gestion-proximas-card .gestion-proximas-filtros-top .form-select { width: auto; max-width: 22rem; }
         #gestion-proximas-card #filtroGestProxProyecto { min-width: 14rem; }
         .trab-foto-preview-wrap { position: relative; display: inline-block; }
@@ -2526,9 +2810,296 @@
         body.sidebar-collapsed .sidebar-empresa-btn .fa-chevron-up { display: none; }
         body.sidebar-collapsed .sidebar-empresa-btn.dropdown-toggle::after { display: none; }
         body.sidebar-collapsed .dropdown-menu-empresa { min-width: 240px; }
+
+        .sidebar-backdrop { display: none; }
+        .sidebar-ico-open,
+        .sidebar-ico-close { display: none; }
+
+        @media (max-width: 991.98px) {
+            html { -webkit-text-size-adjust: 100%; }
+            .app-shell { height: 100dvh; }
+            .navbar {
+                height: auto;
+                min-height: calc(var(--navbar-h) + env(safe-area-inset-top));
+                padding: env(safe-area-inset-top) 0.45rem 0 0;
+                z-index: 1040;
+            }
+            .sidebar-toggle {
+                order: -1;
+                margin-left: 0.45rem;
+                width: 40px;
+                height: 40px;
+            }
+            .sidebar-ico-desktop { display: none !important; }
+            .sidebar-ico-open { display: inline-block; }
+            body.nav-open .sidebar-ico-open { display: none; }
+            body.nav-open .sidebar-ico-close { display: inline-block; }
+            body.sidebar-collapsed .sidebar-toggle i { transform: none; }
+            .app-brand {
+                width: auto;
+                background: transparent;
+                color: var(--gray-900);
+                padding: 0 0.35rem;
+                gap: 0.4rem;
+            }
+            .app-brand:hover { color: var(--gray-900); }
+            .app-brand .brand-word { font-size: 1rem; color: var(--gray-900); }
+            .navbar-empresa { padding-left: 0.35rem; flex: 1; font-size: 0.82rem; }
+            .navbar-user { gap: 0.35rem; }
+            #navbarUserNombre,
+            .navbar-user .logout-label { display: none; }
+            .navbar-user .btn-logout { padding: 0.4rem 0.55rem; }
+            .navbar-user .btn-logout i { margin: 0 !important; }
+            .sidebar {
+                top: calc(var(--navbar-h) + env(safe-area-inset-top));
+                width: min(86vw, 320px);
+                transform: translateX(-105%);
+                transition: transform 0.22s ease;
+                z-index: 1035;
+                box-shadow: none;
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            body.nav-open .sidebar {
+                transform: translateX(0);
+                box-shadow: var(--shadow-lg);
+                overflow: visible;
+            }
+            .sidebar-backdrop {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                top: calc(var(--navbar-h) + env(safe-area-inset-top));
+                background: rgba(7, 36, 39, 0.48);
+                z-index: 1030;
+            }
+            body.nav-open .sidebar-backdrop { display: block; }
+            body.nav-open .main-panel { overflow: hidden; }
+            body.sidebar-collapsed { --sidebar-w: 248px; }
+            body.sidebar-collapsed .app-brand { justify-content: flex-start; padding: 0 0.35rem; }
+            body.sidebar-collapsed .app-brand .brand-word { display: inline; }
+            body.sidebar-collapsed .sidebar-link,
+            body.sidebar-collapsed .sidebar-link.sub {
+                justify-content: flex-start;
+                padding: 0.7rem 0.85rem;
+            }
+            body.sidebar-collapsed .sidebar-link span { display: inline; }
+            body.sidebar-collapsed .sidebar-link i { font-size: 0.9rem; }
+            body.sidebar-collapsed .sidebar-divider {
+                font-size: 0.66rem;
+                height: auto;
+                padding: 1rem 1.4rem 0.4rem;
+                margin: 0;
+                background: transparent;
+            }
+            body.sidebar-collapsed .sidebar-empresa { padding: 0.75rem 1rem; }
+            body.sidebar-collapsed .sidebar-empresa-btn { justify-content: flex-start; padding: 0.55rem 0.65rem; }
+            body.sidebar-collapsed .sidebar-empresa-nombre,
+            body.sidebar-collapsed .sidebar-empresa-btn .fa-chevron-up { display: inline; }
+            body.sidebar-collapsed .sidebar-empresa-btn.dropdown-toggle::after { display: inline-block; }
+            .sidebar-link,
+            .sidebar-link.sub { min-height: 44px; }
+            .dropdown-menu-empresa {
+                min-width: 0;
+                width: min(78vw, 280px);
+                max-height: min(46vh, 280px);
+                overflow-y: auto;
+            }
+            .main-panel {
+                margin-left: 0;
+                padding: 0.85rem 0.7rem calc(1.25rem + env(safe-area-inset-bottom));
+            }
+            .panel-header,
+            .panel-toolbar { flex-wrap: wrap; gap: 0.55rem; align-items: flex-start; }
+            .panel-header > .d-flex,
+            .panel-toolbar.d-flex,
+            .panel-header .d-flex { flex-wrap: wrap; max-width: 100%; }
+            .main-panel .form-control,
+            .main-panel .form-select,
+            .modal .form-control,
+            .modal .form-select,
+            .login-card .form-control,
+            .login-card .form-select { font-size: 16px; }
+            .main-panel .d-flex > .form-select,
+            .main-panel .d-flex > .form-control {
+                flex: 1 1 9rem;
+                min-width: 0 !important;
+                width: auto !important;
+                max-width: 100%;
+            }
+            .gestion-kpi > [class*="col-"],
+            .kpi-row > [class*="col-"] { flex: 0 0 50%; max-width: 50%; }
+            #gestion-proximas-card .gestion-proximas-filtros-top { align-items: stretch !important; }
+            #gestion-proximas-card .gestion-proximas-filtros-top > .d-flex { flex: 1 1 100%; }
+            #gestion-proximas-card .gestion-proximas-filtros-top .form-select,
+            #gestion-proximas-card #filtroGestProxProyecto { min-width: 0; width: 100%; max-width: none; }
+            #gestion-proximas-card .cu-list .cell-edit,
+            #gestion-proximas-card .cu-list .cell-edit.form-select,
+            #gestion-proximas-card .cu-list .mov-filtro,
+            #gestion-proximas-card .cu-list .mov-filtro.form-select {
+                font-size: 16px;
+                height: auto;
+                min-height: 32px;
+            }
+            .planilla-kpis { grid-template-columns: 1fr 1fr; }
+            .planilla-bar-top,
+            .planilla-bar-actions { align-items: stretch; }
+            .tabla-scroll-wrap,
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .tabla-scroll-wrap > table.table-redimensionable { min-width: 680px; }
+            #view-proyectos.proyectos-split-view { height: auto; overflow: visible; }
+            #view-proyectos .proyectos-split { display: block; }
+            #view-proyectos .proyectos-split-divider { display: none; }
+            #view-proyectos .proyectos-split-top,
+            #view-proyectos .proyectos-split-bottom {
+                display: block;
+                flex: none;
+                min-height: 0;
+            }
+            #view-proyectos .proyectos-split-top .tabla-scroll-wrap { max-height: 52vh; }
+            #view-proyectos .proyecto-detalle-scroll { max-height: none; overflow: visible; }
+            .calendario-contable .cal-cell { min-height: 46px; padding: 0.15rem; }
+            .calendario-contable .cal-evento { white-space: normal; }
+            .gantt-col-proyecto { min-width: 132px; width: 148px; max-width: 160px; }
+            #gantt-container { max-height: 68vh; }
+            .modal-dialog,
+            .modal-dialog.modal-lg,
+            .modal-dialog.modal-xl,
+            .modal-dialog.modal-sm {
+                width: calc(100vw - 0.75rem);
+                max-width: calc(100vw - 0.75rem);
+                margin: 0.375rem auto;
+            }
+            .modal-dialog-scrollable,
+            .modal-dialog.modal-lg,
+            .modal-dialog.modal-xl { height: calc(100dvh - 0.75rem); }
+            .modal-content { max-height: calc(100dvh - 0.75rem); }
+            .modal-body { overflow-y: auto; }
+            .modal-footer { flex-wrap: wrap; gap: 0.5rem; }
+            .modal-footer .btn { flex: 1 1 auto; }
+            #modalPropuesta .prop-modal-dialog,
+            #modalEstadoPago .prop-modal-dialog {
+                width: calc(100vw - 0.5rem);
+                height: calc(100dvh - 0.5rem);
+                max-width: calc(100vw - 0.5rem);
+                max-height: calc(100dvh - 0.5rem);
+            }
+            #modalPropuesta .prop-modal-content,
+            #modalEstadoPago .prop-modal-content {
+                min-width: 0;
+                min-height: 0;
+                width: 100%;
+                height: 100%;
+            }
+            #modalPropuesta .prop-modal-resize-grip,
+            #modalEstadoPago .prop-modal-resize-grip,
+            #modalPropuesta .prop-modal-divider,
+            #modalEstadoPago .prop-modal-divider { display: none; }
+            #modalPropuesta .prop-modal-layout,
+            #modalEstadoPago .prop-modal-layout { flex-direction: column; overflow: auto; }
+            #modalPropuesta .prop-modal-side,
+            #modalEstadoPago .prop-modal-side {
+                flex: 0 0 auto;
+                width: 100%;
+                max-height: 40vh;
+                min-width: 0;
+                border-right: 0;
+                border-bottom: 1px solid var(--border-color);
+            }
+            #modalPropuesta .prop-modal-main,
+            #modalEstadoPago .prop-modal-main { min-height: 46vh; overflow: auto; }
+            #modalPropuesta .modal-body.prop-modal-body,
+            #modalEstadoPago .modal-body.prop-modal-body { overflow: auto; }
+            #login-screen {
+                flex-direction: column;
+                overflow-y: auto;
+                align-items: center;
+                padding: calc(1rem + env(safe-area-inset-top)) 0.85rem calc(1rem + env(safe-area-inset-bottom));
+            }
+            .login-card { width: 100%; max-width: 430px; margin: auto; flex-shrink: 0; }
+            .login-card-header { padding: 1.35rem 1.15rem 0.25rem; }
+            .login-card-body { padding: 0.85rem 1.15rem 1.35rem; }
+            #time-tracker-widget {
+                left: 0.65rem !important;
+                right: 0.65rem !important;
+                top: auto !important;
+                bottom: calc(0.65rem + env(safe-area-inset-bottom)) !important;
+                width: auto !important;
+                max-height: min(70vh, 520px);
+                overflow: auto;
+                z-index: 1028;
+            }
+            #time-tracker-widget .tt-header { cursor: default; }
+        }
+        @media (max-width: 480px) {
+            .app-brand .brand-word { display: none; }
+            body.sidebar-collapsed .app-brand .brand-word { display: none; }
+            .gestion-kpi > [class*="col-"],
+            .kpi-row > [class*="col-"] { flex: 0 0 100%; max-width: 100%; }
+            .planilla-kpis { grid-template-columns: 1fr; }
+            #modalPropuesta .prop-compact-grid,
+            #modalEstadoPago .prop-compact-grid { grid-template-columns: 1fr; }
+        }
+        @media (display-mode: standalone) {
+            html, body, .app-shell { height: 100%; min-height: 100dvh; }
+            .navbar {
+                height: auto;
+                min-height: calc(var(--navbar-h) + env(safe-area-inset-top));
+                padding-top: env(safe-area-inset-top);
+            }
+            .sidebar {
+                top: calc(var(--navbar-h) + env(safe-area-inset-top));
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .main-panel { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+            #login-screen { padding-top: calc(1rem + env(safe-area-inset-top)); }
+        }
+        .pwa-install {
+            position: fixed;
+            z-index: 2100;
+            left: 0.75rem;
+            right: 0.75rem;
+            bottom: calc(0.75rem + env(safe-area-inset-bottom));
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.7rem 0.7rem 0.7rem 0.85rem;
+            background: #fff;
+            color: #1b2a2e;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(7, 36, 39, 0.28);
+            border: 1px solid rgba(15, 123, 120, 0.18);
+        }
+        .pwa-install.d-none { display: none !important; }
+        .pwa-install-text { flex: 1; min-width: 0; }
+        .pwa-install-text strong { display: block; font-size: 0.92rem; letter-spacing: -0.01em; }
+        .pwa-install-text span { display: block; font-size: 0.78rem; color: #5c6b70; line-height: 1.35; }
+        .pwa-install .btn { flex-shrink: 0; border-radius: 10px; font-weight: 600; }
+        .pwa-install-close {
+            border: 0;
+            background: transparent;
+            color: #6b7b80;
+            font-size: 1.35rem;
+            line-height: 1;
+            padding: 0.15rem 0.25rem;
+        }
+        body.pwa-install-visible #time-tracker-widget {
+            bottom: calc(6.2rem + env(safe-area-inset-bottom)) !important;
+        }
     </style>
 </head>
 <body>
+<div id="pwaInstall" class="pwa-install d-none" role="region" aria-label="Instalar aplicación">
+    <div class="pwa-install-text">
+        <strong>Usar como aplicación</strong>
+        <span id="pwaInstallHint">Agrégala a tu pantalla de inicio para abrirla a pantalla completa.</span>
+    </div>
+    <button type="button" class="btn btn-teal btn-sm" id="pwaInstallBtn">Instalar</button>
+    <button type="button" class="pwa-install-close" id="pwaInstallClose" aria-label="Cerrar">&times;</button>
+</div>
 <div id="login-screen">
     <div class="login-card">
         <div class="login-card-header">
@@ -2579,7 +3150,7 @@
             <span class="brand-mark"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bgMarkNav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14a39a"/><stop offset="1" stop-color="#0f5f5c"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#bgMarkNav)"/><path d="M8 24C8 14.6 14.6 8 24 8c0 9.4-6.6 16-16 16z" fill="#fff"/><path d="M8.8 23.2L17 15" stroke="#0f7b78" stroke-width="1.8" stroke-linecap="round"/><circle cx="24.5" cy="24.5" r="3" fill="#f28c28"/></svg></span>
             <span class="brand-word">bgreen<span class="brand-dot">.ERP</span></span>
         </a>
-        <button type="button" class="sidebar-toggle" id="btnSidebarToggle" onclick="toggleSidebar()" title="Contraer menú" aria-label="Contraer menú"><i class="fa-solid fa-angles-left"></i></button>
+        <button type="button" class="sidebar-toggle" id="btnSidebarToggle" onclick="toggleSidebar()" title="Contraer menú" aria-label="Contraer menú"><i class="fa-solid fa-angles-left sidebar-ico-desktop"></i><i class="fa-solid fa-bars sidebar-ico-open"></i><i class="fa-solid fa-xmark sidebar-ico-close"></i></button>
         <div class="navbar-empresa">
             <img id="empresaActivaLogo" class="empresa-logo-nav d-none" alt="">
             <span id="empresaActivaNombre"></span>
@@ -2588,11 +3159,12 @@
             <img id="navbarUserAvatar" class="avatar-round avatar-round-sm d-none" alt="">
             <span id="navbarUserAvatarPh" class="avatar-round avatar-round-sm avatar-placeholder"><i class="fa-solid fa-user"></i></span>
             <span id="navbarUserNombre"></span>
-            <button type="button" class="btn-logout" onclick="cerrarSesion()"><i class="fa-solid fa-right-from-bracket me-1"></i>Salir</button>
+            <button type="button" class="btn-logout" onclick="cerrarSesion()"><i class="fa-solid fa-right-from-bracket me-1"></i><span class="logout-label">Salir</span></button>
         </div>
     </nav>
 
     <div class="app-body">
+        <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="cerrarMenuMovil()"></div>
         <aside class="sidebar">
             <div class="sidebar-nav">
             <div class="sidebar-divider">Gestión</div>
@@ -2651,7 +3223,7 @@
                             <div class="panel-header flex-wrap gap-2">
                                 <div>
                                     <h5 class="mb-0">Próximas entregas y tareas</h5>
-                                    <small class="text-muted" id="gestionProximasSubtitulo">Próximos 60 días y vencidas, por fecha de etapa o tarea · editar descripción, asignado y fecha en la tabla · clic en el icono para cambiar estado</small>
+                                    <small class="text-muted" id="gestionProximasSubtitulo">Próximos 60 días y vencidas, por fecha de etapa o tarea · clic en el círculo para cambiar el estado</small>
                                 </div>
                                 <div class="d-flex flex-wrap align-items-center gap-3 ms-auto">
                                     <div class="d-flex align-items-center gap-2">
@@ -2683,22 +3255,22 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limpiarFiltrosGestionProximas()">Limpiar filtros</button>
                             </div>
                             <div class="table-responsive tabla-scroll-wrap p-0">
-                                <table class="table table-hover table-panel table-compact gestion-proximas-table mb-0">
+                                <table class="table table-hover table-panel table-compact gestion-proximas-table cu-list mb-0">
                                     <colgroup>
-                                        <col class="col-chevron"><col class="col-status"><col class="col-desc"><col class="col-asignado"><col class="col-fecha">
+                                        <col class="col-nombre"><col class="col-asignado"><col class="col-fecha"><col class="col-estado">
                                     </colgroup>
                                     <thead>
                                         <tr>
-                                            <th class="mov-th-sort text-center" colspan="2" data-col="status" onclick="ordenarGestionProximas('status')">Estado <i class="fa-solid fa-sort sort-icon"></i></th>
-                                            <th class="mov-th-sort" data-col="descripcion" onclick="ordenarGestionProximas('descripcion')">Entrega / Tarea <i class="fa-solid fa-sort sort-icon"></i></th>
-                                            <th class="mov-th-sort" data-col="asignado" onclick="ordenarGestionProximas('asignado')">Asignado a <i class="fa-solid fa-sort sort-icon"></i></th>
+                                            <th class="mov-th-sort" data-col="descripcion" onclick="ordenarGestionProximas('descripcion')">Nombre <i class="fa-solid fa-sort sort-icon"></i></th>
+                                            <th class="mov-th-sort" data-col="asignado" onclick="ordenarGestionProximas('asignado')">Asignado <i class="fa-solid fa-sort sort-icon"></i></th>
                                             <th class="mov-th-sort col-fecha" data-col="fecha" onclick="ordenarGestionProximas('fecha')">Fecha <i class="fa-solid fa-sort sort-icon"></i></th>
+                                            <th class="mov-th-sort" data-col="status" onclick="ordenarGestionProximas('status')">Estado <i class="fa-solid fa-sort sort-icon"></i></th>
                                         </tr>
                                         <tr class="mov-filtros">
-                                            <th colspan="2"></th>
-                                            <th><input type="text" class="form-control mov-filtro" id="filtroGestProxDesc" placeholder="Buscar…" oninput="debounceRenderGestionProximas()"></th>
+                                            <th><input type="text" class="form-control mov-filtro" id="filtroGestProxDesc" placeholder="Buscar nombre…" oninput="debounceRenderGestionProximas()"></th>
                                             <th><select class="form-select mov-filtro" id="filtroGestProxAsignado" onchange="renderGestionProximasDesdeCache()"><option value="">Todos</option></select></th>
                                             <th class="col-fecha"><input type="text" class="form-control mov-filtro cell-edit-date" id="filtroGestProxFecha" placeholder="dd-mm-aaaa" oninput="debounceRenderGestionProximas()"></th>
+                                            <th></th>
                                         </tr>
                                     </thead>
                                     <tbody id="gestion-tabla-proximas"></tbody>
@@ -4796,17 +5368,121 @@
 
     const SIDEBAR_COLLAPSED_KEY = 'bgreenSidebarCollapsed';
 
-    function aplicarSidebarColapsado(colapsado) {
-        document.body.classList.toggle('sidebar-collapsed', colapsado);
+    function esVistaMovil() {
+        return window.matchMedia('(max-width: 991.98px)').matches;
+    }
+
+    function esAppInstalada() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    (function initPwa() {
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            navigator.serviceWorker.register('/sw.js').catch(function () { /* sin conexión o el navegador no instala */ });
+        }
+        if (esAppInstalada()) {
+            document.documentElement.classList.add('pwa-standalone');
+            return;
+        }
+        const box = document.getElementById('pwaInstall');
+        const hint = document.getElementById('pwaInstallHint');
+        const btn = document.getElementById('pwaInstallBtn');
+        const close = document.getElementById('pwaInstallClose');
+        if (!box || !hint || !btn || !close) return;
+        let dismissed = false;
+        try { dismissed = localStorage.getItem('pwaInstallDismissed') === '1'; } catch (e) { /* almacenamiento no disponible */ }
+        if (dismissed || !esVistaMovil()) return;
+
+        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        let deferred = null;
+
+        function mostrar() {
+            box.classList.remove('d-none');
+            document.body.classList.add('pwa-install-visible');
+        }
+        function ocultar(guardar) {
+            box.classList.add('d-none');
+            document.body.classList.remove('pwa-install-visible');
+            if (guardar) {
+                try { localStorage.setItem('pwaInstallDismissed', '1'); } catch (e) { /* almacenamiento no disponible */ }
+            }
+        }
+
+        close.addEventListener('click', function () { ocultar(true); });
+        btn.addEventListener('click', async function () {
+            if (!deferred) return;
+            deferred.prompt();
+            try { await deferred.userChoice; } catch (e) { /* el usuario cerró el diálogo */ }
+            deferred = null;
+            ocultar(true);
+        });
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            deferred = e;
+            hint.textContent = 'Instálala para abrirla a pantalla completa, sin la barra del navegador.';
+            btn.classList.remove('d-none');
+            btn.textContent = 'Instalar';
+            mostrar();
+        });
+        window.addEventListener('appinstalled', function () { ocultar(true); });
+
+        if (ios) {
+            hint.textContent = 'Toca Compartir y elige «Agregar a inicio». Se abrirá a pantalla completa.';
+            btn.classList.add('d-none');
+            mostrar();
+        } else {
+            setTimeout(function () {
+                if (deferred) return;
+                hint.textContent = 'En el menú del navegador elige «Instalar aplicación» o «Agregar a pantalla de inicio».';
+                btn.classList.add('d-none');
+                mostrar();
+            }, 1500);
+        }
+    })();
+
+    function actualizarBotonMenu() {
         const btn = document.getElementById('btnSidebarToggle');
-        if (btn) {
-            const label = colapsado ? 'Expandir menú' : 'Contraer menú';
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) sidebar.toggleAttribute('inert', esVistaMovil() && !document.body.classList.contains('nav-open'));
+        if (!btn) return;
+        if (esVistaMovil()) {
+            const abierto = document.body.classList.contains('nav-open');
+            const label = abierto ? 'Cerrar menú' : 'Abrir menú';
             btn.title = label;
             btn.setAttribute('aria-label', label);
+            btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+            return;
         }
+        btn.removeAttribute('aria-expanded');
+        const colapsado = document.body.classList.contains('sidebar-collapsed');
+        const label = colapsado ? 'Expandir menú' : 'Contraer menú';
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+    }
+
+    function cerrarMenuMovil() {
+        document.body.classList.remove('nav-open');
+        actualizarBotonMenu();
+    }
+
+    function aplicarSidebarColapsado(colapsado) {
+        if (esVistaMovil()) {
+            document.body.classList.remove('sidebar-collapsed');
+            cerrarMenuMovil();
+            return;
+        }
+        document.body.classList.remove('nav-open');
+        document.body.classList.toggle('sidebar-collapsed', colapsado);
+        actualizarBotonMenu();
     }
 
     function toggleSidebar() {
+        if (esVistaMovil()) {
+            document.body.classList.toggle('nav-open');
+            actualizarBotonMenu();
+            return;
+        }
         const colapsado = !document.body.classList.contains('sidebar-collapsed');
         aplicarSidebarColapsado(colapsado);
         try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, colapsado ? '1' : '0'); } catch (e) { /* almacenamiento no disponible */ }
@@ -4817,9 +5493,33 @@
             const span = link.querySelector('span');
             if (span && !link.title) link.title = span.textContent.trim();
         });
-        let pref = null;
-        try { pref = localStorage.getItem(SIDEBAR_COLLAPSED_KEY); } catch (e) { /* almacenamiento no disponible */ }
-        aplicarSidebarColapsado(pref === null ? window.innerWidth < 1200 : pref === '1');
+        if (esVistaMovil()) {
+            document.body.classList.remove('sidebar-collapsed');
+            actualizarBotonMenu();
+        } else {
+            let pref = null;
+            try { pref = localStorage.getItem(SIDEBAR_COLLAPSED_KEY); } catch (e) { /* almacenamiento no disponible */ }
+            aplicarSidebarColapsado(pref === null ? window.innerWidth < 1200 : pref === '1');
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') cerrarMenuMovil();
+        });
+        let anchoMovil = esVistaMovil();
+        window.addEventListener('resize', () => {
+            const movil = esVistaMovil();
+            if (movil === anchoMovil) return;
+            anchoMovil = movil;
+            if (movil) {
+                document.body.classList.remove('sidebar-collapsed');
+                cerrarMenuMovil();
+            } else {
+                document.body.classList.remove('nav-open');
+                let pref = null;
+                try { pref = localStorage.getItem(SIDEBAR_COLLAPSED_KEY); } catch (e) { /* almacenamiento no disponible */ }
+                aplicarSidebarColapsado(pref === '1');
+            }
+            if (typeof restaurarPosTimeTrackerWidget === 'function') restaurarPosTimeTrackerWidget();
+        });
     })();
 
     (function initKpiIconos() {
@@ -5306,7 +6006,7 @@
         if (sel && GESTION_PROXIMAS_HORIZONTES.has(String(valor))) sel.value = String(valor);
         const sub = document.getElementById('gestionProximasSubtitulo');
         if (sub) {
-            sub.textContent = `${etiquetaGestionProximasHorizonte(valor || leerGestionProximasHorizonte())} · editar descripción, asignado y fecha en la tabla · clic en el icono para cambiar estado`;
+            sub.textContent = `${etiquetaGestionProximasHorizonte(valor || leerGestionProximasHorizonte())} · clic en el círculo para cambiar el estado`;
         }
     }
 
@@ -6270,6 +6970,7 @@
         if (_userRol !== 'admin' && VISTAS_SOLO_ADMIN.includes(vista)) {
             return false;
         }
+        if (typeof cerrarMenuMovil === 'function') cerrarMenuMovil();
         if (vista === 'flujo-caja') {
             vista = 'cuentas';
             el = document.querySelector('[data-vista="cuentas"]');
@@ -7345,11 +8046,93 @@
         URL.revokeObjectURL(a.href);
     }
 
+    const CU_AVATAR_COLORS = ['#7b68ee', '#0f7b78', '#e16b16', '#ee5e99', '#3397dd', '#3db88b', '#6647f0', '#c2622d'];
+
+    function claseStatusCu(status) {
+        if (status === 'Hecho') return 'done';
+        if (status === 'En proceso') return 'progress';
+        return 'open';
+    }
+
+    function circuloStatusCu(status) {
+        return `<span class="cu-status cu-status-${claseStatusCu(status)}"></span>`;
+    }
+
+    function pillStatusCu(status) {
+        const label = status === 'Por Hacer' ? 'Por hacer' : (status || 'Pendiente');
+        return `<span class="cu-pill cu-pill-${claseStatusCu(status)}">${esc(label)}</span>`;
+    }
+
     function iconoStatusGestion(status) {
-        if (status === 'Hecho') {
-            return '<i class="fa-solid fa-heart text-danger gestion-status-icon" title="Hecho"></i>';
+        return circuloStatusCu(status);
+    }
+
+    function inicialesCu(nombre) {
+        const parts = String(nombre || '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return '';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function colorAvatarCu(nombre) {
+        let h = 0;
+        const s = String(nombre || '');
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+        return CU_AVATAR_COLORS[h % CU_AVATAR_COLORS.length];
+    }
+
+    function colorGrupoCu(nombre) {
+        let h = 0;
+        const s = String(nombre || '');
+        for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0;
+        return CU_AVATAR_COLORS[h % CU_AVATAR_COLORS.length];
+    }
+
+    function nombreAsignadoGestion(selectedId, nombreFallback) {
+        const sel = selectedId != null && selectedId !== '' ? Number(selectedId) : null;
+        if (sel == null || Number.isNaN(sel)) return '';
+        const trab = _trabajadoresTareasCache.find(t => t.id === sel);
+        return (trab && trab.nombre_completo) || nombreFallback || '';
+    }
+
+    function avatarGestionHtml(nombre) {
+        if (!nombre) {
+            return '<span class="cu-avatar cu-avatar-empty" aria-hidden="true"><i class="fa-regular fa-user"></i></span>';
         }
-        return '<i class="fa-solid fa-circle text-teal gestion-status-icon" title="' + esc(status || 'Pendiente') + '"></i>';
+        return `<span class="cu-avatar" style="background:${colorAvatarCu(nombre)}" aria-hidden="true">${esc(inicialesCu(nombre))}</span>`;
+    }
+
+    function actualizarAvatarGestion(sel) {
+        const wrap = sel && sel.closest ? sel.closest('.cu-assignee') : null;
+        if (!wrap) return;
+        const texto = sel.value ? (sel.options[sel.selectedIndex]?.text || '') : '';
+        const nombre = !texto || texto === '—' ? '' : texto;
+        const prev = wrap.querySelector('.cu-avatar');
+        if (!prev) return;
+        const nuevo = document.createElement('span');
+        nuevo.innerHTML = avatarGestionHtml(nombre);
+        prev.replaceWith(nuevo.firstElementChild);
+    }
+
+    function selectAsignadoGestionLista(selectedId, onchange, nombreFallback) {
+        const nombre = nombreAsignadoGestion(selectedId, nombreFallback);
+        const on = `actualizarAvatarGestion(this); ${onchange}`;
+        return `<div class="cu-assignee">${avatarGestionHtml(nombre)}${selectAsignadoTrabajador(selectedId, on, nombreFallback)}</div>`;
+    }
+
+    function clasesFechaCu(iso, hecho, fuera) {
+        const clases = ['col-fecha', 'cu-fecha'];
+        if (fuera) clases.push('cu-fecha-fuera');
+        if (!hecho && iso) {
+            const dias = diasRestantesDesdeIso(iso);
+            if (dias != null && dias < 0) clases.push('cu-fecha-overdue');
+            else if (dias === 0) clases.push('cu-fecha-hoy');
+        }
+        return clases.join(' ');
+    }
+
+    function celdaFechaCu(iso, onchange) {
+        return `<div class="cu-fecha-inner"><span class="cu-fecha-ico" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span>${inputFechaMov(iso, onchange)}</div>`;
     }
 
     function siguienteStatusEntrega(status) {
@@ -7461,13 +8244,28 @@
         if (!row || !item) return;
         const hecho = item.status === 'Hecho';
         const vencida = item.dias_restantes != null && item.dias_restantes < 0 && !hecho;
-        row.classList.toggle('table-warning', vencida);
-        const statusTd = row.querySelector(':scope > .col-status');
-        if (!statusTd) return;
+        const hoy = item.dias_restantes === 0 && !hecho;
+        row.classList.toggle('cu-done', hecho);
+        row.classList.toggle('cu-overdue', vencida);
+        row.classList.remove('table-warning');
         const base = item.status || (tipo === 'entrega' ? 'Por Hacer' : 'Pendiente');
         const fn = tipo === 'entrega' ? 'toggleGestionEntregaStatus' : 'toggleGestionTareaStatus';
-        statusTd.setAttribute('onclick', `${fn}(${item.id}, '${gestionStatusJs(base)}', event)`);
-        statusTd.innerHTML = iconoStatusGestion(item.status);
+        const onclick = `${fn}(${item.id}, '${gestionStatusJs(base)}', event)`;
+        const statusTd = row.querySelector(':scope > .col-status');
+        if (statusTd) {
+            statusTd.setAttribute('onclick', onclick);
+            statusTd.innerHTML = pillStatusCu(item.status);
+        }
+        const btn = row.querySelector(':scope > .cu-name .cu-status-btn');
+        if (btn) {
+            btn.setAttribute('onclick', onclick);
+            btn.innerHTML = circuloStatusCu(item.status);
+        }
+        const fechaTd = row.querySelector(':scope > td[data-field="fecha"]');
+        if (fechaTd) {
+            fechaTd.classList.toggle('cu-fecha-overdue', vencida);
+            fechaTd.classList.toggle('cu-fecha-hoy', hoy);
+        }
     }
 
     function restaurarCampoGestion(input, field, item, tipo) {
@@ -7655,7 +8453,7 @@
         }
     }
 
-    const GESTION_PROXIMAS_COLGROUP = '<colgroup><col class="col-chevron"><col class="col-status"><col class="col-desc"><col class="col-asignado"><col class="col-fecha"></colgroup>';
+    const GESTION_PROXIMAS_COLGROUP = '<colgroup><col class="col-nombre"><col class="col-asignado"><col class="col-fecha"><col class="col-estado"></colgroup>';
 
     function filasGestionEntregaTareas(entrega) {
         const asc = _gestionProximasOrdenDir === 'asc';
@@ -7664,21 +8462,26 @@
         );
         if (!tareas.length) {
             const msg = entrega._sinTareasPorFecha ? 'Sin tareas en esta fecha' : 'Sin tareas asociadas';
-            return `<table class="gestion-proximas-tareas-table table table-compact mb-0">${GESTION_PROXIMAS_COLGROUP}<tbody><tr><td colspan="5" class="text-muted small py-2 ps-2">${msg}</td></tr></tbody></table>`;
+            return `<table class="gestion-proximas-tareas-table cu-list mb-0">${GESTION_PROXIMAS_COLGROUP}<tbody><tr class="cu-empty-sub"><td colspan="4">${msg}</td></tr></tbody></table>`;
         }
         const filas = tareas.map(t => {
             const st = gestionStatusJs(t.status || 'Pendiente');
-            const vencida = t.dias_restantes != null && t.dias_restantes < 0 && t.status !== 'Hecho';
+            const hecho = t.status === 'Hecho';
             const gc = `guardarCampoGestionTarea(${t.id}, this)`;
-            return `<tr class="gestion-tarea-row ${vencida ? 'table-warning' : ''}" data-id="${t.id}">
-                <td class="col-chevron"></td>
-                <td class="col-status" onclick="toggleGestionTareaStatus(${t.id}, '${st}', event)">${iconoStatusGestion(t.status)}</td>
-                <td data-field="descripcion">${inputTextoGestion(t.descripcion, gc)}</td>
-                <td data-field="asignado">${selectAsignadoTrabajador(t.asignado_id, gc, t.asignado_nombre)}</td>
-                <td class="col-fecha" data-field="fecha">${inputFechaMov(t.fecha_limite, gc)}</td>
+            const onclick = `toggleGestionTareaStatus(${t.id}, '${st}', event)`;
+            return `<tr class="gestion-tarea-row cu-row cu-sub${hecho ? ' cu-done' : ''}" data-id="${t.id}">
+                <td class="cu-name" data-field="descripcion">
+                    <div class="cu-name-line">
+                        <button type="button" class="cu-status-btn" onclick="${onclick}" title="Cambiar estado">${circuloStatusCu(t.status)}</button>
+                        <div class="cu-name-field">${inputTextoGestion(t.descripcion, gc)}</div>
+                    </div>
+                </td>
+                <td data-field="asignado">${selectAsignadoGestionLista(t.asignado_id, gc, t.asignado_nombre)}</td>
+                <td class="${clasesFechaCu(t.fecha_limite, hecho, false)}" data-field="fecha">${celdaFechaCu(t.fecha_limite, gc)}</td>
+                <td class="col-status" onclick="${onclick}" title="Cambiar estado">${pillStatusCu(t.status)}</td>
             </tr>`;
         }).join('');
-        return `<table class="gestion-proximas-tareas-table table table-compact mb-0">${GESTION_PROXIMAS_COLGROUP}<tbody>${filas}</tbody></table>`;
+        return `<table class="gestion-proximas-tareas-table cu-list mb-0">${GESTION_PROXIMAS_COLGROUP}<tbody>${filas}</tbody></table>`;
     }
 
     function renderGestionProximasDesdeCache() {
@@ -7862,27 +8665,35 @@
     }
 
     function filaGestionEntrega(e, agrupado = false) {
-        const vencida = e.dias_restantes < 0 && e.status !== 'Hecho';
+        const hecho = e.status === 'Hecho';
         const expandida = e._expandirPorFiltro || e.fuera_de_horizonte || _gestionEntregasExpandidas.has(e.id);
         const nTareas = (e.tareas || []).length;
-        const badgeTareas = nTareas ? `<span class="badge bg-light text-dark border ms-1">${nTareas}</span>` : '';
+        const badgeTareas = nTareas
+            ? `<span class="cu-subcount" title="${nTareas} tarea${nTareas === 1 ? '' : 's'}"><i class="fa-solid fa-code-branch"></i>${nTareas}</span>`
+            : '';
         const st = gestionStatusJs(e.status || 'Por Hacer');
         const gc = `guardarCampoGestionEntrega(${e.id}, this)`;
-        const proyectoInline = agrupado ? '' : `<div class="text-muted small text-truncate" onclick="toggleGestionEntregaExpand(${e.id}, event)">${esc(e.proyecto) || '—'}</div>`;
+        const onclick = `toggleGestionEntregaStatus(${e.id}, '${st}', event)`;
+        const proyectoInline = agrupado ? '' : `<div class="cu-context" onclick="toggleGestionEntregaExpand(${e.id}, event)">${esc(e.proyecto) || '—'}</div>`;
         const fechaTitle = e.fuera_de_horizonte ? ' title="Etapa fuera del horizonte; visible por la fecha de sus tareas"' : '';
-        return `<tr class="gestion-entrega-row ${vencida ? 'table-warning' : ''}" data-id="${e.id}">
-            <td class="col-chevron">
-                <button type="button" class="btn btn-sm btn-link p-0 text-teal" onclick="toggleGestionEntregaExpand(${e.id}, event)" title="Ver tareas">
-                    <i class="fa-solid fa-chevron-${expandida ? 'down' : 'right'} gestion-entrega-chevron" data-entrega-id="${e.id}"></i>
-                </button>
+        return `<tr class="gestion-entrega-row cu-row cu-parent${hecho ? ' cu-done' : ''}" data-id="${e.id}">
+            <td class="cu-name" data-field="descripcion">
+                <div class="cu-name-line">
+                    <button type="button" class="cu-expand" onclick="toggleGestionEntregaExpand(${e.id}, event)" title="Ver tareas" aria-expanded="${expandida ? 'true' : 'false'}">
+                        <i class="fa-solid fa-chevron-${expandida ? 'down' : 'right'} gestion-entrega-chevron" data-entrega-id="${e.id}"></i>
+                    </button>
+                    <button type="button" class="cu-status-btn" onclick="${onclick}" title="Cambiar estado">${circuloStatusCu(e.status)}</button>
+                    <div class="cu-name-field">${inputTextoGestion(e.descripcion, gc)}</div>
+                    ${badgeTareas}
+                </div>
+                ${proyectoInline}
             </td>
-            <td class="col-status" onclick="toggleGestionEntregaStatus(${e.id}, '${st}', event)">${iconoStatusGestion(e.status)}</td>
-            <td data-field="descripcion"><div class="d-flex align-items-center gap-1">${inputTextoGestion(e.descripcion, gc)}${badgeTareas}</div>${proyectoInline}</td>
-            <td data-field="asignado">${selectAsignadoTrabajador(e.asignado_id, gc, e.asignado_nombre)}</td>
-            <td class="col-fecha${e.fuera_de_horizonte ? ' text-muted' : ''}" data-field="fecha"${fechaTitle}>${inputFechaMov(e.fecha_entrega, gc)}</td>
+            <td data-field="asignado">${selectAsignadoGestionLista(e.asignado_id, gc, e.asignado_nombre)}</td>
+            <td class="${clasesFechaCu(e.fecha_entrega, hecho, e.fuera_de_horizonte)}" data-field="fecha"${fechaTitle}>${celdaFechaCu(e.fecha_entrega, gc)}</td>
+            <td class="col-status" onclick="${onclick}" title="Cambiar estado">${pillStatusCu(e.status)}</td>
         </tr>
         <tr class="gestion-entrega-tareas-row ${expandida ? '' : 'd-none'}" id="gestion-entrega-tareas-${e.id}">
-            <td colspan="5" class="p-0">
+            <td colspan="4" class="p-0">
                 <div class="gestion-entrega-tareas-wrap">${filasGestionEntregaTareas(e)}</div>
             </td>
         </tr>`;
@@ -7913,7 +8724,7 @@
                     : `${visibles.length} de ${todas.length}`;
         }
         if (!visibles.length) {
-            pintar(`<tr><td colspan="5" class="text-center text-muted py-4">${
+            pintar(`<tr class="cu-empty"><td colspan="4" class="text-center py-4">${
                 todas.length ? 'Sin coincidencias con los filtros' : 'Sin entregas próximas'
             }</td></tr>`);
             return;
@@ -7938,12 +8749,16 @@
             const colapsado = _gestionProyectosColapsados.has(pid);
             const nEnt = g.entregas.length;
             const nTareas = g.entregas.reduce((s, e) => s + (e.tareas || []).length, 0);
-            return `<tr class="gestion-proyecto-header table-secondary" onclick="toggleGestionProyectoExpand(${pid}, event)">
-                <td class="col-chevron"><i class="fa-solid fa-chevron-${colapsado ? 'right' : 'down'} text-teal"></i></td>
+            const color = colorGrupoCu(g.proyecto);
+            const meta = `${nEnt} entrega${nEnt !== 1 ? 's' : ''}${nTareas ? ` · ${nTareas} tarea${nTareas !== 1 ? 's' : ''}` : ''}`;
+            return `<tr class="gestion-proyecto-header cu-group" style="--cu-group:${color}" onclick="toggleGestionProyectoExpand(${pid}, event)">
                 <td colspan="4">
-                    <strong>${esc(g.proyecto)}</strong>
-                    <span class="badge bg-light text-dark border ms-2">${nEnt} entrega${nEnt !== 1 ? 's' : ''}</span>
-                    ${nTareas ? `<span class="badge bg-light text-muted border ms-1">${nTareas} tareas</span>` : ''}
+                    <div class="cu-group-bar">
+                        <i class="fa-solid fa-chevron-${colapsado ? 'right' : 'down'} cu-group-chevron"></i>
+                        <span class="cu-group-dot"></span>
+                        <span class="cu-group-name">${esc(g.proyecto)}</span>
+                        <span class="cu-group-meta">${meta}</span>
+                    </div>
                 </td>
             </tr>${colapsado ? '' : g.entregas.map(e => filaGestionEntrega(e, true)).join('')}`;
         }).join(''));
@@ -16236,6 +17051,7 @@
         if (!items.length) {
             tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Sin remuneraciones pagadas para este año</td></tr>';
             tfoot.classList.add('d-none');
+            restaurarAnchosLiquidaciones();
             return;
         }
         tbody.innerHTML = items.map(p => `<tr>
@@ -16255,6 +17071,42 @@
             <td class="text-end saldo-positivo">${fmt(total)}</td>
         </tr>`;
         tfoot.classList.remove('d-none');
+        restaurarAnchosLiquidaciones();
+    }
+
+    function aplicarAnchosResumenLiquidaciones() {
+        const table = document.getElementById('tabla-liquidaciones-grid');
+        if (!table) return;
+        const n = table.querySelectorAll('thead > tr:first-child > th').length;
+        if (n < 3) return;
+        const cg = asegurarColgroup(table, n);
+        [...cg.children].forEach((col, i) => {
+            col.style.width = '';
+            col.className = i === 0
+                ? 'liq-c-persona'
+                : i === 1
+                    ? 'liq-c-rut'
+                    : i === n - 1
+                        ? 'liq-c-total'
+                        : 'liq-c-mes';
+        });
+        table.style.width = '';
+        table.style.minWidth = '';
+        table.dataset.liqAnchoModo = 'resumen';
+        table.dataset.colResizeInit = '1';
+    }
+
+    function restaurarAnchosLiquidaciones() {
+        const table = document.getElementById('tabla-liquidaciones-grid');
+        if (!table || table.dataset.liqAnchoModo !== 'resumen') return;
+        table.dataset.liqAnchoModo = '';
+        table.style.width = '';
+        table.style.minWidth = '';
+        table.querySelector('colgroup')?.remove();
+        table.querySelectorAll('.col-resize-handle').forEach(h => h.remove());
+        table.dataset.colResizeInit = '';
+        table.classList.remove('table-redimensionable');
+        requestAnimationFrame(() => initTablaRedimensionable(table));
     }
 
     function renderResumenMensualRemuneraciones(data) {
@@ -16284,10 +17136,11 @@
         if (!items.length) {
             tbody.innerHTML = `<tr><td colspan="${cols}" class="text-center text-muted py-4">Sin remuneraciones pagadas para este año</td></tr>`;
             tfoot.classList.add('d-none');
+            aplicarAnchosResumenLiquidaciones();
             return;
         }
         tbody.innerHTML = items.map(r => `<tr>
-            <td class="fw-medium text-nowrap">${esc(r.nombre || '—')}</td>
+            <td class="fw-medium" title="${esc(r.nombre || '')}">${esc(r.nombre || '—')}</td>
             <td class="text-nowrap">${esc(r.rut || '—')}</td>
             ${(r.meses || []).map(celdaMes).join('')}
             <td class="text-end fw-bold text-nowrap saldo-positivo liq-col-total" title="${r.pagos || 0} pago(s)">${fmt(r.total || 0)}</td>
@@ -16304,6 +17157,7 @@
             <td class="text-end text-nowrap saldo-positivo liq-col-total">${fmt(total)}</td>
         </tr>`;
         tfoot.classList.remove('d-none');
+        aplicarAnchosResumenLiquidaciones();
     }
 
     function renderLiquidaciones(data) {
@@ -16320,6 +17174,7 @@
             tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">Sin liquidaciones para este período</td></tr>';
             tfoot.classList.add('d-none');
             actualizarKpisPlanilla(null, false);
+            restaurarAnchosLiquidaciones();
             return;
         }
         tbody.innerHTML = items.map(l => `<tr>
@@ -16356,6 +17211,7 @@
         document.getElementById('liqTotalCosto').textContent = fmt(totales.costo_rrhh || 0);
         actualizarKpisPlanilla(totales, true);
         tfoot.classList.remove('d-none');
+        restaurarAnchosLiquidaciones();
     }
 
     async function cargarLiquidaciones() {
@@ -16882,6 +17738,13 @@
     function restaurarPosTimeTrackerWidget() {
         const w = document.getElementById('time-tracker-widget');
         if (!w) return;
+        if (typeof esVistaMovil === 'function' && esVistaMovil()) {
+            w.style.left = '';
+            w.style.top = '';
+            w.style.right = '';
+            w.style.bottom = '';
+            return;
+        }
         try {
             const raw = localStorage.getItem(TT_POS_KEY);
             if (raw) {
@@ -16946,6 +17809,7 @@
         };
 
         header.addEventListener('mousedown', (e) => {
+            if (typeof esVistaMovil === 'function' && esVistaMovil()) return;
             if (e.target.closest('button')) return;
             dragging = true;
             const rect = w.getBoundingClientRect();
