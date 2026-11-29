@@ -3279,56 +3279,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="row g-3 mb-4">
-                    <div class="col-lg-8">
-                        <div class="panel-card h-100">
-                            <div class="panel-header">
-                                <div>
-                                    <h5 class="mb-0">Estado por proyecto</h5>
-                                    <small class="text-muted">Entregas y tareas de proyectos vigentes</small>
-                                </div>
-                            </div>
-                            <div class="table-responsive tabla-scroll-wrap p-0">
-                                <table class="table table-hover table-panel table-compact mb-0">
-                                    <thead><tr>
-                                        <th>Proyecto</th><th>Cliente</th>
-                                        <th class="text-center">Entregas</th><th class="text-center">Tareas</th>
-                                        <th>Próxima entrega</th><th style="min-width:100px">Avance</th>
-                                    </tr></thead>
-                                    <tbody id="gestion-tabla-proyectos"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="panel-card h-100">
-                            <div class="panel-header">
-                                <div>
-                                    <h5 class="mb-0">Alertas</h5>
-                                    <small class="text-muted">Entregas y tareas</small>
-                                </div>
-                            </div>
-                            <div class="p-3" id="gestion-panel-alertas" style="max-height:420px;overflow-y:auto"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row g-3 mb-4">
-                    <div class="col-lg-6">
-                        <div class="panel-card">
-                            <div class="panel-header flex-wrap gap-2">
-                                <div>
-                                    <h5 class="mb-0">Actividades</h5>
-                                    <small class="text-muted">Entregas y tareas</small>
-                                </div>
-                                <div class="btn-group btn-group-sm ms-auto" role="group">
-                                    <button type="button" class="btn btn-outline-secondary active" id="gestionActSemanaBtn" onclick="setGestionActividadVista('semana', this)">Semana</button>
-                                    <button type="button" class="btn btn-outline-secondary" id="gestionActMesBtn" onclick="setGestionActividadVista('mes', this)">Mes</button>
-                                </div>
-                            </div>
-                            <div class="p-3 actividad-timeline" id="gestion-actividades" style="max-height:360px;overflow-y:auto"></div>
-                        </div>
-                    </div>
-                </div>
             </section>
 
             <!-- DASHBOARD FINANZAS -->
@@ -5974,7 +5924,6 @@
     let _chartDashboard = null;
     let _chartDashboardWaterfall = null;
     let _gestionDatos = null;
-    let _gestionActividadVista = 'semana';
     let _gestionEntregasExpandidas = new Set();
     let _gestionProyectosColapsados = new Set();
     let _gestionProximasAgruparProyecto = true;
@@ -8088,11 +8037,17 @@
         return CU_AVATAR_COLORS[h % CU_AVATAR_COLORS.length];
     }
 
+    function primerNombrePersona(texto) {
+        const partes = String(texto || '').trim().split(/\s+/).filter(Boolean);
+        return partes[0] || '';
+    }
+
     function nombreAsignadoGestion(selectedId, nombreFallback) {
         const sel = selectedId != null && selectedId !== '' ? Number(selectedId) : null;
         if (sel == null || Number.isNaN(sel)) return '';
         const trab = _trabajadoresTareasCache.find(t => t.id === sel);
-        return (trab && trab.nombre_completo) || nombreFallback || '';
+        if (trab) return primerNombrePersona(trab.nombres || trab.nombre_completo);
+        return primerNombrePersona(nombreFallback);
     }
 
     function avatarGestionHtml(nombre) {
@@ -8117,7 +8072,7 @@
     function selectAsignadoGestionLista(selectedId, onchange, nombreFallback) {
         const nombre = nombreAsignadoGestion(selectedId, nombreFallback);
         const on = `actualizarAvatarGestion(this); ${onchange}`;
-        return `<div class="cu-assignee">${avatarGestionHtml(nombre)}${selectAsignadoTrabajador(selectedId, on, nombreFallback)}</div>`;
+        return `<div class="cu-assignee">${avatarGestionHtml(nombre)}${selectAsignadoTrabajador(selectedId, on, nombreFallback, true)}</div>`;
     }
 
     function clasesFechaCu(iso, hecho, fuera) {
@@ -8621,16 +8576,17 @@
                 if (t.asignado_nombre) asignados.add(t.asignado_nombre);
             });
         });
-        const aplicar = (sel, valores, extras = '') => {
+        const aplicar = (sel, valores, extras = '', etiqueta) => {
             const previo = sel.value;
+            const texto = etiqueta || (v => v);
             sel.innerHTML = '<option value="">Todos</option>' + extras
-                + [...valores].sort((a, b) => a.localeCompare(b, 'es'))
-                    .map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+                + [...valores].sort((a, b) => texto(a).localeCompare(texto(b), 'es'))
+                    .map(v => `<option value="${esc(v)}">${esc(texto(v))}</option>`).join('');
             if ([...sel.options].some(o => o.value === previo)) sel.value = previo;
         };
         aplicar(estadoSel, estados);
         aplicar(proySel, proyectos);
-        aplicar(asigSel, asignados, `<option value="${GESTION_PROXIMAS_SIN_ASIGNAR}">Sin asignar</option>`);
+        aplicar(asigSel, asignados, `<option value="${GESTION_PROXIMAS_SIN_ASIGNAR}">Sin asignar</option>`, primerNombrePersona);
     }
 
     function ordenarGestionProximas(col) {
@@ -8792,88 +8748,10 @@
             document.getElementById('gestion-kpi-vencidas').textContent = r.tareas_vencidas ?? 0;
             document.getElementById('gestion-kpi-semana').textContent = r.entregas_semana ?? 0;
 
-            const proyectos = data.proyectos || [];
-            document.getElementById('gestion-tabla-proyectos').innerHTML = proyectos.length
-                ? proyectos.map(p => {
-                    const total = (p.entregas_total || 0) + (p.tareas_pendientes || 0) + (p.tareas_hechas || 0);
-                    const hecho = (p.entregas_hechas || 0) + (p.tareas_hechas || 0);
-                    const pct = total ? Math.round((hecho / total) * 100) : 0;
-                    return `<tr>
-                        <td class="fw-medium"><a href="#" class="text-decoration-none text-dark" onclick="return irAProyecto(${p.id})">${esc(p.nombre)}</a></td>
-                        <td class="text-muted text-truncate" style="max-width:140px">${esc(p.cliente)}</td>
-                        <td class="text-center"><span class="badge bg-light text-dark border">${p.entregas_hechas || 0}/${p.entregas_total || 0}</span></td>
-                        <td class="text-center"><span class="badge bg-light text-dark border">${p.tareas_hechas || 0}/${(p.tareas_hechas || 0) + (p.tareas_pendientes || 0)}</span></td>
-                        <td class="text-nowrap">${p.proxima_entrega ? fmtFechaMov(p.proxima_entrega) : '—'}</td>
-                        <td><div class="proyecto-status-bar" title="${pct}%"><div class="hecho" style="width:${pct}%"></div></div></td>
-                    </tr>`;
-                }).join('')
-                : '<tr><td colspan="6" class="text-center text-muted py-4">Sin proyectos activos</td></tr>';
-
-            const alertas = data.alertas || [];
-            document.getElementById('gestion-panel-alertas').innerHTML = alertas.length
-                ? alertas.map(a => {
-                    const diasTxt = a.dias_restantes < 0
-                        ? `Vencido hace ${Math.abs(a.dias_restantes)} día(s)`
-                        : a.dias_restantes === 0 ? 'Hoy' : `En ${a.dias_restantes} día(s)`;
-                    const tipoLabel = { entrega: 'Entrega', tarea: 'Tarea', cobro: 'Cobro', gasto: 'Gasto' }[a.tipo] || a.tipo;
-                    return `<div class="alerta-item nivel-${a.nivel}">
-                        <div class="d-flex justify-content-between gap-2">
-                            <strong class="text-teal">${esc(tipoLabel)}</strong>
-                            <span class="text-muted small">${diasTxt}</span>
-                        </div>
-                        <div>${esc(a.descripcion)}</div>
-                        <div class="text-muted small">${esc(a.proyecto)} · ${fmtFechaMov(a.fecha)}</div>
-                    </div>`;
-                }).join('')
-                : '<p class="text-muted text-center mb-0 py-3">Sin alertas pendientes</p>';
-
             renderGestionProximas(data.proximas_entregas || []);
-
-            renderGestionActividades();
         } catch (e) {
             console.error('Dashboard gestión:', e);
         }
-    }
-
-    function setGestionActividadVista(vista, btn) {
-        _gestionActividadVista = vista;
-        document.getElementById('gestionActSemanaBtn').classList.toggle('active', vista === 'semana');
-        document.getElementById('gestionActMesBtn').classList.toggle('active', vista === 'mes');
-        if (btn) btn.classList.add('active');
-        renderGestionActividades();
-    }
-
-    function renderGestionActividades() {
-        const el = document.getElementById('gestion-actividades');
-        if (!el || !_gestionDatos) return;
-        const acts = _gestionActividadVista === 'mes'
-            ? (_gestionDatos.actividades_mes || [])
-            : (_gestionDatos.actividades_semana || []);
-        el.innerHTML = acts.length
-            ? acts.map(a => {
-                const badgeCls = { entrega: 'badge-tipo-entrega', tarea: 'badge-tipo-tarea', cobro: 'badge-tipo-cobro' }[a.tipo] || 'bg-light';
-                const tipoLabel = { entrega: 'Entrega', tarea: 'Tarea', cobro: 'Cobro' }[a.tipo] || a.tipo;
-                const extra = a.monto ? ` · ${fmt(a.monto)}` : '';
-                return `<div class="act-item">
-                    <span class="act-fecha">${fmtFechaMov(a.fecha)}</span>
-                    <span class="act-tipo"><span class="badge ${badgeCls}" style="font-size:0.65rem">${tipoLabel}</span></span>
-                    <div class="flex-grow-1">
-                        <div>${esc(a.titulo)}${extra}</div>
-                        <div class="text-muted small">${esc(a.proyecto)}${a.status ? ' · ' + esc(a.status) : ''}</div>
-                    </div>
-                </div>`;
-            }).join('')
-            : '<p class="text-muted text-center mb-0 py-3">Sin actividades en este periodo</p>';
-    }
-
-    function irAProyecto(id) {
-        mostrarVista('proyectos', document.querySelector('[data-vista="proyectos"]'));
-        setTimeout(() => {
-            const row = document.querySelector(`tr.proyecto-row[data-id="${id}"]`);
-            if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            mostrarDetalleProyecto(id);
-        }, 300);
-        return false;
     }
 
     async function cargarCalendarioContable() {
@@ -9826,15 +9704,18 @@
         return ['Pendiente', 'En proceso', 'Hecho'].map(s => `<option value="${s}"${s === val ? ' selected' : ''}>${s}</option>`).join('');
     }
 
-    function selectAsignadoTrabajador(selectedId, onchange, nombreFallback) {
+    function selectAsignadoTrabajador(selectedId, onchange, nombreFallback, soloPrimerNombre) {
         const sel = selectedId != null && selectedId !== '' ? Number(selectedId) : null;
         const conocido = sel != null && _trabajadoresTareasCache.some(t => t.id === sel);
+        const etiqueta = (t, fallback) => soloPrimerNombre
+            ? (primerNombrePersona((t && (t.nombres || t.nombre_completo)) || fallback) || 'Asignado')
+            : ((t && t.nombre_completo) || fallback || 'Asignado');
         const extra = sel != null && !conocido
-            ? `<option value="${sel}" selected>${esc(nombreFallback || 'Asignado')}</option>` : '';
+            ? `<option value="${sel}" selected>${esc(etiqueta(null, nombreFallback))}</option>` : '';
         const opts = `<option value="">—</option>` + extra + _trabajadoresTareasCache
             .filter(t => t.activo !== false || t.id === sel)
             .map(t =>
-            `<option value="${t.id}"${t.id === sel ? ' selected' : ''}>${esc(t.nombre_completo)}</option>`
+            `<option value="${t.id}"${t.id === sel ? ' selected' : ''}>${esc(etiqueta(t))}</option>`
         ).join('');
         return `<select class="form-select cell-edit" onchange="${onchange}" onclick="event.stopPropagation()">${opts}</select>`;
     }
