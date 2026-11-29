@@ -2271,6 +2271,42 @@
         }
         #time-tracker-widget .tt-estado.tt-estado-activo { color: var(--teal-green); font-weight: 600; }
         #time-tracker-widget .tt-estado.tt-estado-pausado { color: #856404; font-weight: 600; }
+        .tt-launcher {
+            position: fixed;
+            z-index: 1030;
+            right: 0.85rem;
+            bottom: calc(0.85rem + env(safe-area-inset-bottom));
+            width: 58px;
+            min-height: 58px;
+            border: 0;
+            border-radius: 18px;
+            background: #111;
+            color: #f28c28;
+            box-shadow: 0 10px 28px rgba(7, 36, 39, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            padding: 0.35rem 0.2rem;
+        }
+        .tt-launcher.d-none { display: none !important; }
+        .tt-launcher i { font-size: 1.35rem; line-height: 1; }
+        .tt-launcher-time {
+            font-family: ui-monospace, monospace;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.02em;
+            line-height: 1;
+        }
+        .tt-launcher-time:empty { display: none; }
+        .tt-launcher.tt-launcher-live {
+            box-shadow: 0 0 0 3px rgba(20, 163, 154, 0.5), 0 10px 28px rgba(7, 36, 39, 0.35);
+        }
+        @media (min-width: 992px) {
+            .tt-launcher { display: none !important; }
+        }
         #view-time-tracker .tabla-scroll-wrap { --tabla-scroll-max: min(52vh, 480px); }
         #tabla-time-tracker-grid .cell-edit { padding: 0.1rem 0.28rem; font-size: 0.75rem; min-height: 1.35rem; min-width: 0; width: 100%; max-width: 100%; }
         #tabla-time-tracker-grid td { vertical-align: middle; }
@@ -3033,6 +3069,9 @@
                 z-index: 1028;
             }
             #time-tracker-widget .tt-header { cursor: default; }
+            body.pwa-install-visible .tt-launcher {
+                bottom: calc(6.2rem + env(safe-area-inset-bottom));
+            }
         }
         @media (max-width: 480px) {
             .app-brand .brand-word { display: none; }
@@ -4555,6 +4594,10 @@
     </div>
 </div>
 
+<div id="ttLauncher" class="tt-launcher d-none" role="button" tabindex="0" aria-label="Abrir Time Tracker">
+    <i class="fa-solid fa-stopwatch" aria-hidden="true"></i>
+    <span id="ttLauncherTime" class="tt-launcher-time"></span>
+</div>
 <div id="time-tracker-widget" class="d-none" aria-label="Time Tracker">
     <div class="tt-header" id="ttWidgetHeader">
         <span class="tt-header-title"><i class="fa-solid fa-clock me-1"></i>Time Tracker</span>
@@ -17648,13 +17691,54 @@
 
     function ocultarTimeTrackerWidget() {
         const w = document.getElementById('time-tracker-widget');
-        if (!w) return;
-        w.classList.add('d-none');
+        if (w) w.classList.add('d-none');
+        document.getElementById('ttLauncher')?.classList.add('d-none');
+    }
+
+    function timeTrackerEnMovil() {
+        return typeof esVistaMovil === 'function' && esVistaMovil();
+    }
+
+    function fmtDuracionCorta(totalSeg) {
+        const s = Math.max(0, Math.floor(Number(totalSeg) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        if (h > 0) return `${h}:${String(m).padStart(2, '0')}`;
+        return `${m}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function actualizarLauncherTimeTracker() {
+        const btn = document.getElementById('ttLauncher');
+        const time = document.getElementById('ttLauncherTime');
+        if (!btn) return;
+        const reg = _ttRegistroActivo;
+        const enCurso = reg && (reg.estado === 'activo' || reg.estado === 'pausado');
+        btn.classList.toggle('tt-launcher-live', !!(reg && reg.estado === 'activo'));
+        if (time) time.textContent = enCurso ? fmtDuracionCorta(reg.duracion_segundos || 0) : '';
+    }
+
+    function aplicarModoTimeTrackerMovil(abierto) {
+        const w = document.getElementById('time-tracker-widget');
+        const btn = document.getElementById('ttLauncher');
+        if (!w || !btn) return;
+        if (!timeTrackerEnMovil()) {
+            btn.classList.add('d-none');
+            return;
+        }
+        if (abierto) w.classList.remove('tt-collapsed');
+        w.classList.toggle('d-none', !abierto);
+        btn.classList.toggle('d-none', !!abierto);
+        actualizarLauncherTimeTracker();
     }
 
     function mostrarTimeTrackerWidget() {
         const w = document.getElementById('time-tracker-widget');
         if (!w) return;
+        if (timeTrackerEnMovil()) {
+            aplicarModoTimeTrackerMovil(false);
+            return;
+        }
+        document.getElementById('ttLauncher')?.classList.add('d-none');
         w.classList.remove('d-none');
         try {
             if (localStorage.getItem(TT_COLLAPSED_KEY) === '1') w.classList.add('tt-collapsed');
@@ -17713,11 +17797,35 @@
         });
         document.getElementById('ttWidgetCollapse')?.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (timeTrackerEnMovil()) {
+                aplicarModoTimeTrackerMovil(false);
+                return;
+            }
             w.classList.toggle('tt-collapsed');
             try {
                 localStorage.setItem(TT_COLLAPSED_KEY, w.classList.contains('tt-collapsed') ? '1' : '0');
             } catch (_) {}
         });
+        const launcher = document.getElementById('ttLauncher');
+        if (launcher && !launcher.dataset.ttBound) {
+            launcher.dataset.ttBound = '1';
+            const abrir = () => aplicarModoTimeTrackerMovil(true);
+            launcher.addEventListener('click', abrir);
+            launcher.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    abrir();
+                }
+            });
+        }
+        if (!window._ttMovilResizeBound) {
+            window._ttMovilResizeBound = true;
+            window.matchMedia('(max-width: 991.98px)').addEventListener('change', () => {
+                if (!_authUser) return;
+                mostrarTimeTrackerWidget();
+                restaurarPosTimeTrackerWidget();
+            });
+        }
     }
 
     async function cargarProyectosTimeTrackerWidget() {
@@ -17811,6 +17919,7 @@
         if (btnPause) btnPause.disabled = !reg || reg.estado !== 'activo';
         if (btnStop) btnStop.disabled = !enCurso;
         ttWidgetSetSelectsEnabled(!enCurso);
+        actualizarLauncherTimeTracker();
     }
 
     async function sincronizarSelectsTimeTrackerWidget(reg) {
