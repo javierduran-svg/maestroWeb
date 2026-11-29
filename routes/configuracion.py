@@ -52,6 +52,11 @@ def pwa_manifest():
     return send_file(_PWA_DIR / 'manifest.webmanifest', mimetype='application/manifest+json')
 
 
+@bp.route('/manifest-tracker.webmanifest')
+def pwa_manifest_tracker():
+    return send_file(_PWA_DIR / 'manifest-tracker.webmanifest', mimetype='application/manifest+json')
+
+
 @bp.route('/sw.js')
 def pwa_service_worker():
     resp = send_file(_PWA_DIR / 'sw.js', mimetype='application/javascript')

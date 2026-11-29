@@ -7,10 +7,23 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="bgreen">
+    <meta name="apple-mobile-web-app-title" content="bgreen" id="pwaAppleTitle">
     <title>bgreen.ERP</title>
-    <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link id="pwaManifest" rel="manifest" href="/manifest.webmanifest">
+    <link id="pwaTouchIcon" rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <script>
+        (function () {
+            if (new URLSearchParams(location.search).get('app') !== 'tracker') return;
+            var manifest = document.getElementById('pwaManifest');
+            if (manifest) manifest.href = '/manifest-tracker.webmanifest';
+            var icon = document.getElementById('pwaTouchIcon');
+            if (icon) icon.href = '/icons/apple-touch-tracker.png';
+            var apple = document.getElementById('pwaAppleTitle');
+            if (apple) apple.setAttribute('content', 'Tracker');
+            document.title = 'Time Tracker';
+            document.documentElement.classList.add('app-tracker');
+        })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314a39a'/%3E%3Cstop offset='1' stop-color='%230f5f5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M8 24C8 14.6 14.6 8 24 8c0 9.4-6.6 16-16 16z' fill='%23fff'/%3E%3Cpath d='M8.8 23.2L17 15' stroke='%230f7b78' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='24.5' cy='24.5' r='3' fill='%23f28c28'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3073,6 +3086,65 @@
                 bottom: calc(6.2rem + env(safe-area-inset-bottom));
             }
         }
+        @media (max-width: 991.98px) and (orientation: landscape) {
+            :root { --navbar-h: 46px; }
+            .main-panel { padding: 0.35rem 0.5rem 0.45rem; }
+            .gestion-kpi { margin-bottom: 0.35rem !important; }
+            .gestion-kpi > [class*="col-"] { flex: 0 0 25%; max-width: 25%; }
+            .gestion-kpi .card { padding: 0.3rem 0.55rem !important; }
+            .gestion-kpi h4 { font-size: 1rem; }
+            .gestion-kpi small { font-size: 0.62rem; }
+            #gestion-proximas-card .panel-header { padding: 0.4rem 0.65rem; }
+            #gestion-proximas-card .panel-header small { display: none; }
+            #gestion-proximas-card .gestion-proximas-filtros-top {
+                flex-wrap: nowrap !important;
+                align-items: center !important;
+                gap: 0.4rem !important;
+                padding: 0.3rem 0.55rem !important;
+            }
+            #gestion-proximas-card .gestion-proximas-filtros-top > .d-flex { flex: 1 1 0 !important; }
+            #gestion-proximas-card .cu-list thead tr:first-child th { padding: 3px 8px 0; }
+            #gestion-proximas-card .cu-list thead tr.mov-filtros th { padding: 2px 6px 4px; }
+            #gestion-proximas-card .cu-list tbody td { padding: 1px 6px; }
+            #gestion-proximas-card .cu-group-bar { min-height: 28px; padding-top: 3px; padding-bottom: 3px; }
+            #gestion-proximas-card .cu-pill { height: 20px; min-width: 5.4rem; }
+            #gestion-proximas-card .cu-list { min-width: 0; }
+            #gestion-proximas-card .tabla-scroll-wrap { --tabla-scroll-max: calc(100dvh - 8.6rem); }
+        }
+        html.app-tracker .sidebar,
+        html.app-tracker .sidebar-toggle,
+        html.app-tracker .sidebar-backdrop,
+        html.app-tracker .navbar-empresa,
+        html.app-tracker .main-panel,
+        html.app-tracker #ttLauncher { display: none !important; }
+        html.app-tracker #time-tracker-widget {
+            position: fixed !important;
+            left: 50% !important;
+            right: auto !important;
+            top: calc(var(--navbar-h) + env(safe-area-inset-top) + 0.75rem) !important;
+            bottom: auto !important;
+            transform: translateX(-50%);
+            width: min(440px, calc(100vw - 1.4rem)) !important;
+            max-height: calc(100dvh - var(--navbar-h) - env(safe-area-inset-top) - 1.5rem) !important;
+            overflow: auto;
+            z-index: 20;
+        }
+        html.app-tracker #time-tracker-widget .tt-header button { display: none; }
+        .tt-instalar-app { display: none; }
+        @media (max-width: 991.98px) {
+            html:not(.app-tracker) .tt-instalar-app {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
+                margin: 0;
+                padding: 0.7rem 0.9rem;
+                background: #111;
+                color: #fff;
+            }
+            .tt-instalar-app p { margin: 0; font-size: 0.82rem; line-height: 1.35; }
+            .tt-instalar-app a { color: #f28c28; font-weight: 650; white-space: nowrap; }
+        }
         @media (max-width: 480px) {
             .app-brand .brand-word { display: none; }
             body.sidebar-collapsed .app-brand .brand-word { display: none; }
@@ -4393,6 +4465,10 @@
 
             <!-- TIME TRACKER -->
             <section id="view-time-tracker" class="vista-panel panel-card d-none">
+                <div class="tt-instalar-app">
+                    <p>En el celular el cronómetro va en su propio icono, junto al de bgreen.</p>
+                    <a href="/?app=tracker" target="_blank" rel="noopener">Agregar a inicio</a>
+                </div>
                 <div class="panel-header">
                     <div>
                         <h5 class="mb-0">Time Tracker</h5>
@@ -5365,6 +5441,22 @@
         return window.matchMedia('(max-width: 991.98px)').matches;
     }
 
+    const ES_APP_TRACKER = document.documentElement.classList.contains('app-tracker');
+
+    (function restaurarZoomAlGirar() {
+        const meta = document.querySelector('meta[name="viewport"]');
+        if (!meta) return;
+        const fit = 'width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover';
+        function restaurar() {
+            meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+            setTimeout(function () { meta.setAttribute('content', fit); }, 280);
+        }
+        window.addEventListener('orientationchange', restaurar);
+        if (screen.orientation && screen.orientation.addEventListener) {
+            screen.orientation.addEventListener('change', restaurar);
+        }
+    })();
+
     function esAppInstalada() {
         return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     }
@@ -5382,9 +5474,13 @@
         const btn = document.getElementById('pwaInstallBtn');
         const close = document.getElementById('pwaInstallClose');
         if (!box || !hint || !btn || !close) return;
+        const dismissKey = ES_APP_TRACKER ? 'pwaTrackerInstallDismissed' : 'pwaInstallDismissed';
         let dismissed = false;
-        try { dismissed = localStorage.getItem('pwaInstallDismissed') === '1'; } catch (e) { /* almacenamiento no disponible */ }
+        try { dismissed = localStorage.getItem(dismissKey) === '1'; } catch (e) { /* almacenamiento no disponible */ }
         if (dismissed || !esVistaMovil()) return;
+
+        const titulo = box.querySelector('strong');
+        if (ES_APP_TRACKER && titulo) titulo.textContent = 'Time Tracker';
 
         const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
         let deferred = null;
@@ -5397,7 +5493,7 @@
             box.classList.add('d-none');
             document.body.classList.remove('pwa-install-visible');
             if (guardar) {
-                try { localStorage.setItem('pwaInstallDismissed', '1'); } catch (e) { /* almacenamiento no disponible */ }
+                try { localStorage.setItem(dismissKey, '1'); } catch (e) { /* almacenamiento no disponible */ }
             }
         }
 
@@ -5413,7 +5509,9 @@
         window.addEventListener('beforeinstallprompt', function (e) {
             e.preventDefault();
             deferred = e;
-            hint.textContent = 'Instálala para abrirla a pantalla completa, sin la barra del navegador.';
+            hint.textContent = ES_APP_TRACKER
+                ? 'Instálalo: queda un icono propio, el de bgreen con un reloj.'
+                : 'Instálala para abrirla a pantalla completa, sin la barra del navegador.';
             btn.classList.remove('d-none');
             btn.textContent = 'Instalar';
             mostrar();
@@ -5421,13 +5519,17 @@
         window.addEventListener('appinstalled', function () { ocultar(true); });
 
         if (ios) {
-            hint.textContent = 'Toca Compartir y elige «Agregar a inicio». Se abrirá a pantalla completa.';
+            hint.textContent = ES_APP_TRACKER
+                ? 'Toca Compartir y elige «Agregar a inicio». El icono es bgreen con un reloj.'
+                : 'Toca Compartir y elige «Agregar a inicio». Se abrirá a pantalla completa.';
             btn.classList.add('d-none');
             mostrar();
         } else {
             setTimeout(function () {
                 if (deferred) return;
-                hint.textContent = 'En el menú del navegador elige «Instalar aplicación» o «Agregar a pantalla de inicio».';
+                hint.textContent = ES_APP_TRACKER
+                    ? 'En el menú del navegador elige «Instalar aplicación». Queda como una segunda app.'
+                    : 'En el menú del navegador elige «Instalar aplicación» o «Agregar a pantalla de inicio».';
                 btn.classList.add('d-none');
                 mostrar();
             }, 1500);
@@ -17734,8 +17836,14 @@
     function mostrarTimeTrackerWidget() {
         const w = document.getElementById('time-tracker-widget');
         if (!w) return;
+        if (ES_APP_TRACKER) {
+            document.getElementById('ttLauncher')?.classList.add('d-none');
+            w.classList.remove('d-none', 'tt-collapsed');
+            return;
+        }
         if (timeTrackerEnMovil()) {
-            aplicarModoTimeTrackerMovil(false);
+            w.classList.add('d-none');
+            document.getElementById('ttLauncher')?.classList.add('d-none');
             return;
         }
         document.getElementById('ttLauncher')?.classList.add('d-none');
