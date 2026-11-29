@@ -6428,10 +6428,8 @@
     }
 
     function quitarTrabFotoPreview() {
-        _trabFotoQuitar = true;
         resetTrabFotoPreview(null);
-        const file = document.getElementById('trabFotoFile');
-        if (file) file.value = '';
+        _trabFotoQuitar = true;
     }
 
     function resetTrabFirmaPreview(firmaUrl = null) {
@@ -6456,10 +6454,8 @@
     }
 
     function quitarTrabFirmaPreview() {
-        _trabFirmaQuitar = true;
         resetTrabFirmaPreview(null);
-        const file = document.getElementById('trabFirmaFile');
-        if (file) file.value = '';
+        _trabFirmaQuitar = true;
     }
 
     function fmtFechaMov(iso) {
