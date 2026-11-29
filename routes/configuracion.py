@@ -44,6 +44,13 @@ def index():
     return send_file(Path(current_app.root_path) / 'app.html')
 
 
+@bp.route('/tracker')
+@bp.route('/tracker/')
+def tracker_app():
+    """Misma SPA, pero el icono de inicio abre solo el Time Tracker."""
+    return send_file(Path(current_app.root_path) / 'app.html')
+
+
 _PWA_DIR = Path(__file__).resolve().parent.parent / 'pwa'
 
 

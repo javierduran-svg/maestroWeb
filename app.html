@@ -13,7 +13,9 @@
     <link id="pwaTouchIcon" rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <script>
         (function () {
-            if (new URLSearchParams(location.search).get('app') !== 'tracker') return;
+            var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+            var esTracker = path === '/tracker' || new URLSearchParams(location.search).get('app') === 'tracker';
+            if (!esTracker) return;
             var manifest = document.getElementById('pwaManifest');
             if (manifest) manifest.href = '/manifest-tracker.webmanifest';
             var icon = document.getElementById('pwaTouchIcon');
@@ -4467,7 +4469,7 @@
             <section id="view-time-tracker" class="vista-panel panel-card d-none">
                 <div class="tt-instalar-app">
                     <p>En el celular el cronómetro va en su propio icono, junto al de bgreen.</p>
-                    <a href="/?app=tracker" target="_blank" rel="noopener">Agregar a inicio</a>
+                    <a href="/tracker" target="_blank" rel="noopener">Agregar a inicio</a>
                 </div>
                 <div class="panel-header">
                     <div>
@@ -5520,7 +5522,7 @@
 
         if (ios) {
             hint.textContent = ES_APP_TRACKER
-                ? 'Toca Compartir y elige «Agregar a inicio». El icono es bgreen con un reloj.'
+                ? 'Quita el icono anterior si abre toda la app. Luego toca Compartir y «Agregar a inicio» en esta página.'
                 : 'Toca Compartir y elige «Agregar a inicio». Se abrirá a pantalla completa.';
             btn.classList.add('d-none');
             mostrar();
@@ -5528,7 +5530,7 @@
             setTimeout(function () {
                 if (deferred) return;
                 hint.textContent = ES_APP_TRACKER
-                    ? 'En el menú del navegador elige «Instalar aplicación». Queda como una segunda app.'
+                    ? 'Quita el icono anterior si abre toda la app. En el menú elige «Instalar aplicación» en esta página.'
                     : 'En el menú del navegador elige «Instalar aplicación» o «Agregar a pantalla de inicio».';
                 btn.classList.add('d-none');
                 mostrar();
