@@ -5378,6 +5378,8 @@
                 <div class="col-md-4"><label class="form-label small fw-bold">Nombres</label><input type="text" class="form-control" id="trabNombres" required></div>
                 <div class="col-md-4"><label class="form-label small fw-bold">Apellido paterno</label><input type="text" class="form-control" id="trabApPat" required></div>
                 <div class="col-md-4"><label class="form-label small fw-bold">Apellido materno</label><input type="text" class="form-control" id="trabApMat"></div>
+                <div class="col-md-4"><label class="form-label small fw-bold">Sexo</label><select class="form-select" id="trabSexo"><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
+                <div class="col-md-4"><label class="form-label small fw-bold">Nacionalidad</label><select class="form-select" id="trabNacionalidad"><option value="0">Chilena</option><option value="1">Extranjera</option></select></div>
                 <div class="col-md-4"><label class="form-label small fw-bold">Email (acceso)</label><input type="email" class="form-control" id="trabEmail" placeholder="usuario@empresa.cl" autocomplete="off"></div>
                 <div class="col-md-4"><label class="form-label small fw-bold">Contraseña <span class="text-muted fw-normal" id="trabPwdHint">(requerida si hay email)</span></label><input type="password" class="form-control" id="trabPassword" autocomplete="new-password" placeholder="Mín. 6 caracteres"></div>
                 <div class="col-md-4"><label class="form-label small fw-bold">Rol</label><select class="form-select" id="trabRol"><option value="trabajador">Trabajador</option><option value="admin">Administrador / Socio</option></select></div>
@@ -5409,7 +5411,7 @@
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="checkbox" id="trabSisTrabajador">
-                        <label class="form-check-label small" for="trabSisTrabajador">SIS de cargo del trabajador (1,78 %)</label>
+                        <label class="form-check-label small" for="trabSisTrabajador">SIS de cargo del trabajador (tasa vigente del mes)</label>
                     </div>
                 </div>
             </div>
@@ -16751,6 +16753,8 @@
         document.getElementById('trabNombres').value = '';
         document.getElementById('trabApPat').value = '';
         document.getElementById('trabApMat').value = '';
+        document.getElementById('trabSexo').value = 'M';
+        document.getElementById('trabNacionalidad').value = '0';
         document.getElementById('trabEmail').value = '';
         document.getElementById('trabPassword').value = '';
         document.getElementById('trabPwdHint').textContent = '(requerida si hay email)';
@@ -16788,6 +16792,8 @@
                 document.getElementById('trabNombres').value = trabajador.nombres;
                 document.getElementById('trabApPat').value = trabajador.apellido_paterno;
                 document.getElementById('trabApMat').value = trabajador.apellido_materno || '';
+                document.getElementById('trabSexo').value = trabajador.sexo === 'F' ? 'F' : 'M';
+                document.getElementById('trabNacionalidad').value = String(trabajador.nacionalidad) === '1' ? '1' : '0';
                 document.getElementById('trabEmail').value = trabajador.email || '';
                 document.getElementById('trabPassword').value = '';
                 document.getElementById('trabPwdHint').textContent = '(dejar vacío para no cambiar)';
@@ -16850,6 +16856,8 @@
             nombres: document.getElementById('trabNombres').value.trim(),
             apellido_paterno: document.getElementById('trabApPat').value.trim(),
             apellido_materno: document.getElementById('trabApMat').value.trim(),
+            sexo: document.getElementById('trabSexo').value,
+            nacionalidad: document.getElementById('trabNacionalidad').value,
             email: document.getElementById('trabEmail').value.trim(),
             fecha_ingreso: document.getElementById('trabFechaIng').value,
             tipo_contrato: document.getElementById('trabTipoContrato').value,

@@ -36,7 +36,6 @@ _COMISION_AFP = {
 _COMISION_AFP_DEFECTO = Decimal('0.01')
 _TASA_COTIZACION_AFP = Decimal('0.10')
 _TASA_SALUD = Decimal('0.07')
-_TASA_SIS = Decimal('0.0178')
 _TASA_CESANTIA_TRABAJADOR = Decimal('0.006')
 _TASA_CESANTIA_EMPLEADOR = Decimal('0.024')
 _TASA_CESANTIA_EMPLEADOR_11_ANIOS = Decimal('0.008')
@@ -291,7 +290,11 @@ def calcular_remuneracion(
     base_ces = min(haberes, tope_ces)
 
     descuento_afp = _clp(Decimal(base_afp) * tasa_afp)
-    descuento_sis = _clp(Decimal(base_afp) * _TASA_SIS) if sis_cargo_trabajador else 0
+    descuento_sis = 0
+    if sis_cargo_trabajador:
+        from common import _tasas_aportes_empleador
+        tasa_sis = Decimal(str(_tasas_aportes_empleador(mes, anio)['sis']))
+        descuento_sis = _clp(Decimal(base_afp) * tasa_sis) if tasa_sis else 0
 
     if _cotiza_salud(sistema_salud):
         cotiz_salud = _clp(Decimal(base_afp) * _TASA_SALUD)
@@ -368,6 +371,7 @@ def calcular_remuneracion(
         'total_no_imponible': 0.0,
         'total_imponible': float(haberes),
         'base_imponible': float(base_afp),
+        'base_cesantia': float(base_ces),
         'total_haberes': float(haberes),
         'total_descuentos': float(total_descuentos),
         'total_tributable': float(tributable),

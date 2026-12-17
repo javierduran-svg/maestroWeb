@@ -535,6 +535,8 @@ def _migrar_schema_legacy() -> None:
                 ('nombre_isapre', 'VARCHAR(100)'),
                 ('nombre_plan_isapre', 'VARCHAR(100)'),
                 ('alias', 'VARCHAR(100)'),
+                ('sexo', "VARCHAR(1) DEFAULT 'M'"),
+                ('nacionalidad', "VARCHAR(1) DEFAULT '0'"),
                 ('email', 'VARCHAR(255)'),
                 ('password_hash', 'VARCHAR(255)'),
                 ('rol', "VARCHAR(20) DEFAULT 'trabajador'"),

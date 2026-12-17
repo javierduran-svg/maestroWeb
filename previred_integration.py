@@ -5,6 +5,7 @@ import json
 import os
 import re
 import unicodedata
+from decimal import Decimal, ROUND_HALF_UP
 
 
 # Códigos AFP según Tabla N°10 Previred
@@ -39,6 +40,13 @@ CODIGOS_SALUD = {
 
 NUM_CAMPOS = 105
 
+# La empresa no está adherida a una mutual: con días trabajados Previred exige
+# renta imponible y cotización al ISL. 0,90% Ley 16.744 + 0,03% SANNA.
+# Si el ISL informa una tasa adicional diferenciada, se suma en TASA_ISL_ADICIONAL.
+TASA_ISL_BASICA = Decimal('0.0090')
+TASA_ISL_SANNA = Decimal('0.0003')
+TASA_ISL_ADICIONAL = Decimal('0')
+
 
 def _normalizar(texto: str) -> str:
     s = unicodedata.normalize('NFKD', str(texto or ''))
@@ -64,6 +72,64 @@ def _campo_num(valor: int | float | None) -> str:
         return str(int(round(float(valor))))
     except (TypeError, ValueError):
         return '0'
+
+
+def _campo_uf(valor: float) -> str:
+    """UF del plan Isapre con coma decimal, sin ceros a la derecha (ej. 6,763)."""
+    cuantia = Decimal(str(valor)).quantize(Decimal('0.0001'), rounding=ROUND_HALF_UP)
+    texto = f'{cuantia:.4f}'.rstrip('0').rstrip('.')
+    return texto.replace('.', ',')
+
+
+def _cesantia_calza(
+    base: int, ces_trab: int, tasa_trab: Decimal, ces_emp: int, tasa_emp: Decimal,
+) -> bool:
+    if base <= 0:
+        return False
+    if ces_emp > 0 and tasa_emp > 0 and _pesos_tasa(base, tasa_emp) != ces_emp:
+        return False
+    if ces_trab > 0 and tasa_trab > 0 and _pesos_tasa(base, tasa_trab) != ces_trab:
+        return False
+    return ces_emp > 0 or ces_trab > 0
+
+
+def _pesos_tasa(base: int, tasa: Decimal) -> int:
+    return int((Decimal(int(base)) * tasa).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+
+
+def _tasa_porcentaje(valor) -> Decimal:
+    try:
+        return (Decimal(str(valor)) / Decimal('100')).quantize(Decimal('0.0001'))
+    except Exception:
+        return Decimal('0')
+
+
+def _cotizacion_isl(imponible: int) -> int:
+    return _pesos_tasa(imponible, TASA_ISL_BASICA + TASA_ISL_SANNA + TASA_ISL_ADICIONAL)
+
+
+def _base_cesantia(
+    ces_trab: int, tasa_trab: Decimal, ces_emp: int, tasa_emp: Decimal,
+) -> int:
+    """Renta imponible que reproduce la cotización de cesantía ya calculada."""
+    if ces_emp > 0 and tasa_emp > 0:
+        monto_ref, tasa_ref = ces_emp, tasa_emp
+    elif ces_trab > 0 and tasa_trab > 0:
+        monto_ref, tasa_ref = ces_trab, tasa_trab
+    else:
+        return 0
+    aprox = int((Decimal(monto_ref) / tasa_ref).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+    for delta in range(0, 500):
+        candidatos = (aprox,) if delta == 0 else (aprox - delta, aprox + delta)
+        for cand in candidatos:
+            if cand < 0:
+                continue
+            if tasa_emp > 0 and ces_emp > 0 and _pesos_tasa(cand, tasa_emp) != ces_emp:
+                continue
+            if tasa_trab > 0 and ces_trab > 0 and ces_trab > _pesos_tasa(cand, tasa_trab):
+                continue
+            return cand
+    return max(aprox, 0)
 
 
 def _campo_alfa(valor: str | None, max_len: int = 30) -> str:
@@ -129,43 +195,65 @@ def _linea_trabajador(liq, mes: int, anio: int) -> str:
     cotiz_salud_7 = int(round(float(det.get('descuento_salud_cotizacion') or 0)))
     cotiz_adicional = int(round(float(det.get('descuento_adicional_salud') or 0)))
     aportes = det.get('aportes_empleador')
+    from common import _calcular_aportes_empleador
+    aportes_vigentes = _calcular_aportes_empleador(imponible, mes, anio)
     if not isinstance(aportes, dict) or 'total' not in aportes:
-        from common import _calcular_aportes_empleador
-        aportes = _calcular_aportes_empleador(imponible, mes, anio)
+        aportes = aportes_vigentes
     cotiz_adicional_afp = int(round(float(aportes.get('cotizacion_adicional_afp') or 0)))
-    cotiz_sis = int(round(float(
-        aportes.get('sis') or det.get('descuento_sis') or 0
-    )))
-    cotiz_ev = int(round(float(aportes.get('expectativa_vida') or 0)))
+    # SIS y expectativa de vida se recalculan con la tasa del período. El
+    # detalle guardado puede traer el reparto anterior (1,78% / 0,72%).
+    cotiz_sis = int(aportes_vigentes['sis'])
+    cotiz_ev = int(aportes_vigentes['expectativa_vida'])
     cotiz_crp = int(round(float(aportes.get('rentabilidad_protegida') or 0)))
+    ces_trab = int(round(float(det.get('descuento_cesantia') or 0)))
+    ces_emp = int(round(float(aportes.get('cesantia') or 0)))
+    tasa_ces_trab = _tasa_porcentaje(det.get('cesantia_pct') or 0)
+    tasa_ces_emp = _tasa_porcentaje(aportes.get('cesantia_pct') or 0)
+    if not tasa_ces_trab and ces_trab:
+        tasa_ces_trab = Decimal('0.006')
+    if not tasa_ces_emp and ces_emp:
+        tasa_ces_emp = Decimal('0.03') if not ces_trab else Decimal('0.024')
+    base_ces = int(round(float(det.get('base_cesantia') or 0)))
+    if not base_ces and (ces_trab or ces_emp):
+        if _cesantia_calza(imponible, ces_trab, tasa_ces_trab, ces_emp, tasa_ces_emp):
+            base_ces = imponible
+        else:
+            base_ces = _base_cesantia(ces_trab, tasa_ces_trab, ces_emp, tasa_ces_emp)
     plan_uf = float(det.get('valor_plan_uf') or t.valor_plan_isapre_uf or 0)
     es_isapre = _normalizar(t.sistema_salud) == 'isapre'
     cod_salud = _codigo_salud(t)
     es_fonasa = cod_salud == '07'
 
-    campos: list[str] = [''] * NUM_CAMPOS
+    sexo = _normalizar(getattr(t, 'sexo', '') or '')
+    nacionalidad = _normalizar(getattr(t, 'nacionalidad', '') or '')
+    campos: list[str] = ['0'] * NUM_CAMPOS
+    # Alfanuméricos que el archivo aceptado deja vacíos, y códigos en dos dígitos.
+    for i in (15, 16, 45, 50, 51, 52, 53, 57, 66, 75, 85, 98, 103, 104):
+        campos[i] = ''
+    campos[40] = '1'  # Campo 41: número de contrato APVI, como en la nómina aceptada
+    campos[55] = '01/01/1900'  # Campo 56
+    campos[56] = '01/01/1900'  # Campo 57
+    campos[60] = '1'  # Campo 61: un período
+    campos[82] = '00'  # Campo 83: sin CCAF
+    campos[95] = '00'  # Campo 96: sin mutual, cotiza en el ISL
 
     # 1- Datos del trabajador (campos 1-25)
-    campos[0] = rut_cuerpo.zfill(11) if rut_cuerpo else '0'
+    campos[0] = rut_cuerpo or '0'
     campos[1] = _campo_alfa(rut_dv, 1)
     campos[2] = _campo_alfa(t.apellido_paterno)
     campos[3] = _campo_alfa(t.apellido_materno or '')
     campos[4] = _campo_alfa(t.nombres)
-    campos[5] = 'M'  # sexo no registrado en modelo
-    campos[6] = '0'  # chileno
-    campos[7] = '01'  # remuneraciones del mes
+    campos[5] = 'F' if sexo.startswith('f') else 'M'
+    campos[6] = '1' if nacionalidad in ('1', 'extranjero', 'extranjera') else '0'
+    campos[7] = '1'  # remuneraciones del mes
     campos[8] = periodo
-    campos[9] = periodo
+    campos[9] = '0'  # período hasta
     campos[10] = 'AFP'
     campos[11] = '0'  # activo
     campos[12] = _campo_num(dias)
     campos[13] = '00'  # línea principal
     campos[14] = '0'  # sin movimiento de personal
-    # 16-17 fechas movimiento: vacío
     campos[17] = 'D'  # sin derecho asignación familiar
-    # 19-24 numéricos en cero por defecto
-    for i in range(18, 25):
-        campos[i] = '0'
     campos[24] = 'N'  # sin subsidio trabajador joven
 
     # 2- Datos AFP (26-39)
@@ -173,35 +261,23 @@ def _linea_trabajador(liq, mes: int, anio: int) -> str:
     campos[26] = _campo_num(imponible)
     # Campo 28: 10% + comisión AFP + 0,10% adicional de cargo del empleador
     campos[27] = _campo_num(cotiz_afp + cotiz_adicional_afp)
-    for i in range(28, 39):
-        campos[i] = '0'
     # Campo 29: SIS (desde ago-2026 lo recauda el Seguro Social Previsional)
     campos[28] = _campo_num(cotiz_sis)
 
-    # 3-5 APVI/APVC/Afiliado voluntario (40-61)
-    for i in range(39, 61):
-        campos[i] = '0'
-
     # 6- IPS / ISL / Fonasa (62-74)
-    campos[61] = '0000'
-    for i in range(62, 69):
-        campos[i] = '0'
     if es_fonasa:
         campos[69] = _campo_num(cotiz_salud_7 or int(round(imponible * 0.07)))
-    else:
-        campos[69] = '0'
-    for i in range(70, 74):
-        campos[i] = '0'
+    if dias > 0 and imponible > 0:
+        campos[63] = _campo_num(imponible)  # Campo 64: renta imponible ISL
+        campos[70] = _campo_num(_cotizacion_isl(imponible))  # Campo 71
 
     # 7- Salud / Isapre (75-82)
     campos[74] = cod_salud
-    campos[75] = _campo_alfa(t.nombre_plan_isapre or '', 16)
     if es_isapre:
         campos[76] = _campo_num(imponible)
-        campos[77] = '2' if plan_uf > 0 else '1'  # UF o pesos
+        campos[77] = '2' if plan_uf > 0 else '1'  # 2 = UF, 1 = pesos
         if plan_uf > 0:
-            plan_clp = int(round(plan_uf * float(liq.uf_valor or det.get('uf_valor') or 0)))
-            campos[78] = _campo_num(plan_clp or cotiz_salud_7 + cotiz_adicional)
+            campos[78] = _campo_uf(plan_uf)
         else:
             campos[78] = _campo_num(cotiz_salud_7 + cotiz_adicional)
         campos[79] = _campo_num(cotiz_salud_7 or int(round(imponible * 0.07)))
@@ -209,15 +285,15 @@ def _linea_trabajador(liq, mes: int, anio: int) -> str:
     else:
         for i in range(76, 81):
             campos[i] = '0'
-    campos[81] = '0'  # GES uso futuro
 
-    # 8-12 CCAF, Mutual, Cesantía, Subsidios, Centro costos (83-105)
-    for i in range(82, 104):
-        campos[i] = '0'
+    # 8-12 Jornada, cotizaciones del empleador y cesantía
     campos[92] = '1'  # Campo 93: jornada completa
     campos[93] = _campo_num(cotiz_ev)  # Campo 94: Expectativa de vida
     campos[94] = _campo_num(cotiz_crp)  # Campo 95: Rentabilidad Protegida
-    campos[104] = ''  # centro de costos alfanumérico
+    if base_ces or ces_trab or ces_emp:
+        campos[99] = _campo_num(base_ces)  # Campo 100: renta imponible cesantía
+        campos[100] = _campo_num(ces_trab)  # Campo 101: aporte trabajador
+        campos[101] = _campo_num(ces_emp)  # Campo 102: aporte empleador
 
     return ';'.join(campos)
 
@@ -260,6 +336,6 @@ class PreviredFileGenerator:
         return '\r\n'.join(lineas) + '\r\n'
 
     def nombre_archivo(self, mes: int, anio: int) -> str:
-        """Nombre sugerido: rutempleador_aaaamm.txt"""
-        cuerpo, _ = _split_rut(self.empresa_rut)
-        return f'{cuerpo}_{anio}{mes:02d}.txt'
+        """Nombre sugerido: rutempleadorDV_mmaaaa.txt"""
+        cuerpo, dv = _split_rut(self.empresa_rut)
+        return f'{cuerpo}{dv}_{mes:02d}{anio}.txt'

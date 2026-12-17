@@ -198,13 +198,15 @@ DIAS_MES_REF = 30
 ESTADOS_LIQUIDACION = ['Borrador', 'Pagado']
 
 # Ley 21.735 — cotizaciones de cargo del empleador (afiliados AFP).
-# Oficio Ordinario SP N° 15295 (18-08-2026): la tasa SIS del Seguro Social
-# Previsional es 1,78%; Expectativa de Vida se ajusta para que SIS + EV = 2,5%.
+# Oficio Ordinario SP N° 15295 (18-08-2026): SIS 1,78% desde agosto 2026.
+# Desde las remuneraciones de noviembre 2026 la Superintendencia fijó el SIS
+# en 1,79%. Expectativa de Vida se ajusta para que SIS + EV = 2,50%.
 TASA_COTIZ_ADICIONAL_AFP = 0.0010  # 0,10% a cuenta individual (desde ago-2025)
 TASA_EXPECTATIVA_VIDA_ETAPA1 = 0.0090  # 0,90% (ago-2025 a jul-2026)
 TASA_RENTABILIDAD_PROTEGIDA_ETAPA2 = 0.0090  # 0,90% (ago-2026 a jul-2027)
 TASA_RENTABILIDAD_PROTEGIDA_ETAPA3 = 0.0150  # 1,50% (desde ago-2027, NCG 361)
-TASA_SIS_SSP = 0.0178  # 1,78% trabajador activo (Oficio SP N° 15295)
+TASA_SIS_SSP_AGO_OCT_2026 = 0.0178  # 1,78% remuneraciones agosto a octubre 2026
+TASA_SIS_SSP = 0.0179  # 1,79% desde remuneraciones de noviembre 2026
 TASA_SIS_MAS_EXPECTATIVA_VIDA = 0.0250  # 2,50%
 
 CATEGORIAS_CUENTA = [
@@ -1415,6 +1417,8 @@ def _trabajador_a_dict(t: Trabajador, uf_clp: float | None = None) -> dict:
         'apellido_paterno': t.apellido_paterno,
         'apellido_materno': t.apellido_materno or '',
         'nombres': t.nombres,
+        'sexo': (getattr(t, 'sexo', None) or 'M'),
+        'nacionalidad': (getattr(t, 'nacionalidad', None) or '0'),
         'alias': (t.alias or '').strip(),
         'nombre_completo': _nombre_completo_trabajador(t),
         'nombre_display': _nombre_display_trabajador(t),
@@ -1499,6 +1503,8 @@ def _validar_datos_trabajador(data: dict, empresa_id: int, trabajador_id: int | 
         'apellido_paterno': data['apellido_paterno'][:100],
         'apellido_materno': (data.get('apellido_materno') or '')[:100] or None,
         'nombres': data['nombres'][:100],
+        'sexo': 'F' if str(data.get('sexo') or 'M').strip().upper().startswith('F') else 'M',
+        'nacionalidad': '1' if str(data.get('nacionalidad') or '0').strip() in ('1', 'extranjero', 'extranjera') else '0',
         'alias': (data.get('alias') or '').strip()[:100] or None,
         'fecha_ingreso': _parse_fecha(data['fecha_ingreso']),
         'tipo_contrato': tipo_contrato,
@@ -1738,8 +1744,9 @@ def _tasas_aportes_empleador(mes: int | None, anio: int | None) -> dict:
     if periodo < (2026, 8):
         tasas['expectativa_vida'] = TASA_EXPECTATIVA_VIDA_ETAPA1
         return tasas
-    tasas['sis'] = TASA_SIS_SSP
-    tasas['expectativa_vida'] = round(TASA_SIS_MAS_EXPECTATIVA_VIDA - TASA_SIS_SSP, 4)
+    tasa_sis = TASA_SIS_SSP_AGO_OCT_2026 if periodo < (2026, 11) else TASA_SIS_SSP
+    tasas['sis'] = tasa_sis
+    tasas['expectativa_vida'] = round(TASA_SIS_MAS_EXPECTATIVA_VIDA - tasa_sis, 4)
     tasas['sis_en_seguro_social'] = True
     if periodo >= (2027, 8):
         tasas['rentabilidad_protegida'] = TASA_RENTABILIDAD_PROTEGIDA_ETAPA3
@@ -3103,6 +3110,7 @@ __all__ = [
     'TASA_EXPECTATIVA_VIDA_ETAPA1',
     'TASA_RENTABILIDAD_PROTEGIDA_ETAPA2',
     'TASA_RENTABILIDAD_PROTEGIDA_ETAPA3',
+    'TASA_SIS_SSP_AGO_OCT_2026',
     'TASA_SIS_SSP',
     'TASA_SIS_MAS_EXPECTATIVA_VIDA',
     '_tasas_aportes_empleador',

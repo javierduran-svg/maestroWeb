@@ -206,6 +206,8 @@ class Trabajador(db.Model):
     apellido_paterno = db.Column(db.String(100), nullable=False)
     apellido_materno = db.Column(db.String(100), nullable=True)
     nombres = db.Column(db.String(100), nullable=False)
+    sexo = db.Column(db.String(1), nullable=False, default='M')
+    nacionalidad = db.Column(db.String(1), nullable=False, default='0')
     alias = db.Column(db.String(100), nullable=True)
     fecha_ingreso = db.Column(db.Date, nullable=False)
     tipo_contrato = db.Column(db.String(20), nullable=False)

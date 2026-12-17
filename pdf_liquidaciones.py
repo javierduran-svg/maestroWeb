@@ -372,7 +372,7 @@ def _descuentos_desde_detalle(det: dict, t: dict) -> list[tuple[str, float]]:
 
     sis = float(det.get('descuento_sis') or 0)
     if sis:
-        items.append(('SIS 1,78 %', sis))
+        items.append(('SIS', sis))
 
     impuesto = float(det.get('impuesto_unico') or 0)
     if impuesto:
