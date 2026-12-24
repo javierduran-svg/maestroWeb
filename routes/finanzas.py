@@ -602,7 +602,12 @@ def get_categorias_cuenta():
 
 
 def _resumen_mensual_por_cuenta(cuentas, movimientos) -> list[dict]:
-    """Suma del año imputada a cada cuenta destino, igual que remuneraciones pagadas."""
+    """Suma del año imputada a cada cuenta destino, igual que remuneraciones pagadas.
+
+    En patrimonio_socio el resumen es neto: entra el retiro (destino) y sale el
+    aporte hacia banco u otra cuenta (origen), para que transferencias como
+    Socio → Santander aparezcan en la fila del socio.
+    """
     por_id = {
         c.id: {
             'id': c.id,
@@ -611,28 +616,42 @@ def _resumen_mensual_por_cuenta(cuentas, movimientos) -> list[dict]:
             'moneda': c.moneda or 'CLP',
             'meses': [0.0] * 12,
             'total': 0.0,
+            'actividad': False,
         }
         for c in cuentas
     }
-    for m in movimientos:
-        if not _movimiento_afecta_contabilidad(m) or not m.fecha_movimiento:
-            continue
-        fila = por_id.get(m.cta_destino_id)
+
+    def _imputar(cuenta_id, mes, monto):
+        fila = por_id.get(cuenta_id)
         if fila is None:
-            continue
-        monto = float(m.monto_pesos or 0)
-        mes = m.fecha_movimiento.month
+            return
         if 1 <= mes <= 12:
             fila['meses'][mes - 1] += monto
         fila['total'] += monto
-    filas = [f for f in por_id.values() if f['total']]
+        fila['actividad'] = True
+
+    for m in movimientos:
+        if not _movimiento_afecta_contabilidad(m) or not m.fecha_movimiento:
+            continue
+        monto = float(m.monto_pesos or 0)
+        mes = m.fecha_movimiento.month
+        _imputar(m.cta_destino_id, mes, monto)
+        origen = por_id.get(m.cta_origen_id)
+        if origen is not None and origen['categoria'] == 'patrimonio_socio':
+            _imputar(m.cta_origen_id, mes, -monto)
+    filas = []
+    for fila in por_id.values():
+        if not fila['actividad']:
+            continue
+        fila.pop('actividad', None)
+        filas.append(fila)
     filas.sort(key=lambda r: (r['nombre'] or '').lower())
     return filas
 
 
 @bp.route('/api/cuentas/resumen-mensual', methods=['GET'])
 def get_resumen_mensual_cuentas():
-    """Total mensual imputado a cada cuenta destino."""
+    """Total mensual imputado a cada cuenta destino. Socios en neto."""
     try:
         eid, err = _requiere_empresa()
         if err:

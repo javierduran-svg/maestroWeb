@@ -1616,6 +1616,32 @@
         }
         #gestion-proximas-card .cu-expand:hover { background: #eceef1; color: var(--cu-ink); }
         #gestion-proximas-card .cu-expand i { font-size: 10px; }
+        .gestion-proximas-ctx-menu {
+            position: fixed;
+            z-index: 2200;
+            min-width: 11.5rem;
+            padding: 0.3rem;
+            background: #fff;
+            border: 1px solid var(--gray-200, #dee2e6);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+        }
+        .gestion-proximas-ctx-menu button {
+            display: block;
+            width: 100%;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            padding: 0.4rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            color: #1f2933;
+        }
+        .gestion-proximas-ctx-menu button:hover,
+        .gestion-proximas-ctx-menu button:focus {
+            background: var(--teal-50, #e7f5f4);
+            color: var(--teal-800, #0f5f5c);
+        }
         #gestion-proximas-card .cu-status {
             width: 15px;
             height: 15px;
@@ -3437,7 +3463,7 @@
                                 <small class="text-muted ms-auto" id="gestionProximasContador">—</small>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limpiarFiltrosGestionProximas()">Limpiar filtros</button>
                             </div>
-                            <div class="table-responsive tabla-scroll-wrap p-0">
+                            <div class="table-responsive tabla-scroll-wrap p-0" id="gestionProximasTablaWrap">
                                 <table class="table table-hover table-panel table-compact gestion-proximas-table cu-list mb-0">
                                     <colgroup>
                                         <col class="col-nombre"><col class="col-asignado"><col class="col-fecha"><col class="col-estado">
@@ -3461,6 +3487,10 @@
                             </div>
                         </div>
                     </div>
+                </div>
+                <div id="gestionProximasCtxMenu" class="gestion-proximas-ctx-menu d-none" role="menu" aria-label="Acciones de próximas entregas">
+                    <button type="button" role="menuitem" onclick="mostrarTodoGestionProximas()">Mostrar todo</button>
+                    <button type="button" role="menuitem" onclick="colapsarTodoGestionProximas()">Colapsar todo</button>
                 </div>
             </section>
 
@@ -3970,7 +4000,7 @@
                     <div class="panel-header flex-wrap gap-2">
                         <div>
                             <h5 class="mb-0">Resumen mensual</h5>
-                            <small class="text-muted" id="cuentasResumenMsg">Total imputado a cada cuenta destino, por mes.</small>
+                            <small class="text-muted" id="cuentasResumenMsg">Total imputado a cada cuenta destino, por mes. En socios se muestra el neto: retiros menos aportes.</small>
                         </div>
                         <select class="form-select form-select-sm ms-auto" id="cuentasResumenAnio" style="width:auto;min-width:88px" onchange="cargarResumenMensualCuentas()"></select>
                     </div>
@@ -6145,6 +6175,7 @@
     let _gestionDatos = null;
     let _gestionEntregasExpandidas = new Set();
     let _gestionProyectosColapsados = new Set();
+    let _gestionProximasColapsarForzado = false;
     let _gestionProximasAgruparProyecto = true;
     let _gestionProximasOrdenCol = 'fecha';
     let _gestionProximasOrdenDir = 'asc';
@@ -7244,6 +7275,7 @@
         _statusGastoCache = await (await apiFetch('/api/status-gasto')).json();
         document.getElementById('servicioP').innerHTML = _serviciosCache.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
         await recargarCuentasCache();
+        initGestionProximasContextMenu();
         cargarDashboardGestion();
         mostrarVista('dashboard-gestion', document.querySelector('[data-vista="dashboard-gestion"]'));
         requestAnimationFrame(() => initTablasRedimensionablesEn(document.querySelector('.main-panel')));
@@ -8668,6 +8700,64 @@
         renderGestionProximasDesdeCache();
     }
 
+    function gestionProximasEntregasCache() {
+        return (_gestionDatos && _gestionDatos.proximas_entregas) || [];
+    }
+
+    function gestionEntregaEstaExpandida(e) {
+        if (e._expandirPorFiltro) return true;
+        if (_gestionEntregasExpandidas.has(e.id)) return true;
+        if (_gestionProximasColapsarForzado) return false;
+        return !!e.fuera_de_horizonte;
+    }
+
+    function ocultarGestionProximasContextMenu() {
+        document.getElementById('gestionProximasCtxMenu')?.classList.add('d-none');
+    }
+
+    function mostrarTodoGestionProximas() {
+        _gestionProximasColapsarForzado = false;
+        _gestionProyectosColapsados.clear();
+        gestionProximasEntregasCache().forEach(e => _gestionEntregasExpandidas.add(e.id));
+        ocultarGestionProximasContextMenu();
+        renderGestionProximasDesdeCache();
+    }
+
+    function colapsarTodoGestionProximas() {
+        _gestionProximasColapsarForzado = true;
+        _gestionEntregasExpandidas.clear();
+        _gestionProyectosColapsados = new Set(
+            gestionProximasEntregasCache().map(e => e.proyecto_id || 0)
+        );
+        ocultarGestionProximasContextMenu();
+        renderGestionProximasDesdeCache();
+    }
+
+    function abrirGestionProximasContextMenu(ev) {
+        const card = document.getElementById('gestion-proximas-card');
+        const menu = document.getElementById('gestionProximasCtxMenu');
+        if (!card || !menu || !card.contains(ev.target)) return;
+        ev.preventDefault();
+        menu.classList.remove('d-none');
+        const pad = 8;
+        const x = Math.min(ev.clientX, window.innerWidth - menu.offsetWidth - pad);
+        const y = Math.min(ev.clientY, window.innerHeight - menu.offsetHeight - pad);
+        menu.style.left = `${Math.max(pad, x)}px`;
+        menu.style.top = `${Math.max(pad, y)}px`;
+    }
+
+    function initGestionProximasContextMenu() {
+        const card = document.getElementById('gestion-proximas-card');
+        if (!card || card.dataset.ctxInit) return;
+        card.dataset.ctxInit = '1';
+        card.addEventListener('contextmenu', abrirGestionProximasContextMenu);
+        document.addEventListener('click', ocultarGestionProximasContextMenu);
+        document.addEventListener('scroll', ocultarGestionProximasContextMenu, true);
+        document.addEventListener('keydown', ev => {
+            if (ev.key === 'Escape') ocultarGestionProximasContextMenu();
+        });
+    }
+
     function toggleGestionProyectoExpand(proyectoId, ev) {
         if (ev) ev.stopPropagation();
         if (_gestionProyectosColapsados.has(proyectoId)) {
@@ -8837,7 +8927,7 @@
 
     function filaGestionEntrega(e, agrupado = false) {
         const hecho = e.status === 'Hecho';
-        const expandida = e._expandirPorFiltro || e.fuera_de_horizonte || _gestionEntregasExpandidas.has(e.id);
+        const expandida = gestionEntregaEstaExpandida(e);
         const nTareas = (e.tareas || []).length;
         const badgeTareas = nTareas
             ? `<span class="cu-subcount" title="${nTareas} tarea${nTareas === 1 ? '' : 's'}"><i class="fa-solid fa-code-branch"></i>${nTareas}</span>`
@@ -15465,9 +15555,9 @@
         }
         const celdaMes = monto => {
             const n = Number(monto) || 0;
-            return n
-                ? `<td class="text-end text-nowrap">${fmt(n)}</td>`
-                : '<td class="text-end text-muted">—</td>';
+            if (!n) return '<td class="text-end text-muted">—</td>';
+            const cls = n < 0 ? 'saldo-negativo' : '';
+            return `<td class="text-end text-nowrap ${cls}">${fmt(n)}</td>`;
         };
         const items = data.cuentas || [];
         if (!items.length) {
@@ -15481,7 +15571,7 @@
                 <td class="fw-medium text-nowrap">${esc(c.nombre || '—')}</td>
                 <td class="text-nowrap">${esc(catLabels[c.categoria] || c.categoria || '')}</td>
                 ${(c.meses || []).map(celdaMes).join('')}
-                <td class="text-end fw-bold text-nowrap saldo-positivo">${fmt(c.total || 0)}</td>
+                <td class="text-end fw-bold text-nowrap ${(c.total || 0) < 0 ? 'saldo-negativo' : 'saldo-positivo'}">${fmt(c.total || 0)}</td>
             </tr>`).join('');
         }
         const totales = data.totales || [];
@@ -15489,7 +15579,7 @@
             tfoot.innerHTML = totales.map(t => `<tr class="table-light fw-bold">
                 <td colspan="2" class="text-end">Total ${esc(t.moneda || '')}</td>
                 ${(t.meses || []).map(celdaMes).join('')}
-                <td class="text-end text-nowrap saldo-positivo">${fmt(t.monto || 0)}</td>
+                <td class="text-end text-nowrap ${(t.monto || 0) < 0 ? 'saldo-negativo' : 'saldo-positivo'}">${fmt(t.monto || 0)}</td>
             </tr>`).join('');
         }
         if (msg) {
