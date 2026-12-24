@@ -932,6 +932,76 @@
             overflow-x: hidden;
             -webkit-overflow-scrolling: touch;
         }
+        .main-panel:has(#view-conciliacion-bancaria:not(.d-none)) {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #view-conciliacion-bancaria:not(.d-none) {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+        #view-conciliacion-bancaria .panel-header,
+        #view-conciliacion-bancaria #concMsg,
+        #view-conciliacion-bancaria .conc-resumen {
+            flex-shrink: 0;
+        }
+        #view-conciliacion-bancaria .conc-tablas {
+            flex: 1 1 auto;
+            min-height: 0;
+            align-items: stretch;
+            overflow: hidden;
+        }
+        #view-conciliacion-bancaria .conc-col {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            max-height: 100%;
+            overflow: hidden;
+        }
+        #view-conciliacion-bancaria .conc-col h6,
+        #view-conciliacion-bancaria .conc-col > p {
+            flex-shrink: 0;
+        }
+        #view-conciliacion-bancaria .tabla-scroll-wrap {
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: none;
+            --tabla-scroll-max: none;
+        }
+        @media (max-width: 991.98px) {
+            .main-panel:has(#view-conciliacion-bancaria:not(.d-none)) {
+                display: block;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            #view-conciliacion-bancaria:not(.d-none) {
+                display: block;
+                height: auto;
+                overflow: visible;
+            }
+            #view-conciliacion-bancaria .conc-tablas {
+                display: block;
+                overflow: visible;
+            }
+            #view-conciliacion-bancaria .conc-col {
+                max-width: 100%;
+                max-height: none;
+                overflow: visible;
+            }
+            #view-conciliacion-bancaria .conc-col.border-end {
+                border-right: 0 !important;
+                border-bottom: 1px solid var(--border-color);
+            }
+            #view-conciliacion-bancaria .tabla-scroll-wrap {
+                flex: none;
+                max-height: min(52vh, 28rem);
+            }
+        }
         #view-proyectos .proyecto-detalle-header {
             flex-shrink: 0;
             background: #fff;
@@ -4265,7 +4335,7 @@
                     </div>
                 </div>
                 <div id="concMsg" class="px-3 pt-2 small"></div>
-                <div class="px-3 pt-2">
+                <div class="px-3 pt-2 conc-resumen">
                     <div class="row g-2 mb-3" id="concResumenCards">
                         <div class="col-6 col-md-3"><div class="card p-2 border-success"><small class="text-muted">Conciliados</small><div class="fw-semibold" id="concKpiConciliados">—</div></div></div>
                         <div class="col-6 col-md-3"><div class="card p-2 border-warning"><small class="text-muted">Pend. banco</small><div class="fw-semibold" id="concKpiPendBanco">—</div></div></div>
@@ -4279,20 +4349,20 @@
                         (en Cedida se usa el monto de cesión). Facturado → Pagado al conciliar; en Pagado/Cedida se completa la fecha de cobro si falta.
                     </p>
                 </div>
-                <div class="row g-0 border-top">
-                    <div class="col-lg-6 border-end p-3">
+                <div class="row g-0 border-top conc-tablas">
+                    <div class="col-lg-6 border-end p-3 conc-col">
                         <h6 class="text-teal mb-2"><i class="fa-solid fa-building-columns"></i> Extracto bancario</h6>
-                        <div class="table-responsive tabla-scroll-wrap" style="max-height:28rem">
+                        <div class="table-responsive tabla-scroll-wrap">
                             <table class="table table-hover table-panel table-compact mb-0">
                                 <thead><tr><th>Estado</th><th>Fecha</th><th>Descripción</th><th class="text-end">Monto</th><th>Acciones</th></tr></thead>
                                 <tbody id="tablaConcBanco"></tbody>
                             </table>
                         </div>
                     </div>
-                    <div class="col-lg-6 p-3">
+                    <div class="col-lg-6 p-3 conc-col">
                         <h6 class="text-teal mb-2"><i class="fa-solid fa-book"></i> Libro contable (cuenta banco + EP Facturado/Pagado/Cedida)</h6>
                         <p class="small text-muted mb-2">Doble clic en una fila para editar</p>
-                        <div class="table-responsive tabla-scroll-wrap" style="max-height:28rem">
+                        <div class="table-responsive tabla-scroll-wrap">
                             <table class="table table-hover table-panel table-compact mb-0">
                                 <thead><tr><th>Estado</th><th>Fecha</th><th>Proyecto</th><th>Descripción</th><th class="text-end">Monto</th><th>Tipo</th><th></th></tr></thead>
                                 <tbody id="tablaConcLibro"></tbody>
