@@ -4196,8 +4196,16 @@
                         <button class="btn btn-sm btn-teal" onclick="abrirTrabajadorModal()">+ PERSONA</button>
                     </div>
                 </div>
-                <div class="p-3 border-bottom bg-light">
+                <div class="p-3 border-bottom bg-light d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <h6 class="text-teal mb-0"><i class="fa-solid fa-users"></i> Personas</h6>
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="form-label small fw-bold mb-0" for="filtroPersonasEstado">Mostrar</label>
+                        <select class="form-select form-select-sm" id="filtroPersonasEstado" style="width:auto;min-width:140px" onchange="onFiltroPersonasEstadoChange()">
+                            <option value="activo">Activos</option>
+                            <option value="archivado">Archivados</option>
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="table-responsive tabla-scroll-wrap border-bottom">
                     <table id="tabla-trabajadores-grid" class="table table-hover table-panel table-compact mb-0">
@@ -5498,7 +5506,7 @@
                 <div class="col-12">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="trabActivo" checked>
-                        <label class="form-check-label small" for="trabActivo">Activo <span class="text-muted">(puede ingresar y entra en la planilla de sueldos)</span></label>
+                        <label class="form-check-label small" for="trabActivo">Activo <span class="text-muted">(desmarque para archivar: no puede ingresar ni entra en la planilla de sueldos)</span></label>
                     </div>
                     <div class="form-text mb-1 mt-2">Cálculo del libro de remuneraciones</div>
                     <div class="form-check form-check-inline">
@@ -9301,6 +9309,85 @@
         });
     }
 
+    function _dashboardPromedioSerie(valores) {
+        const serie = Array.isArray(valores) ? valores : [];
+        if (!serie.length) return null;
+        const total = serie.reduce((acc, v) => acc + (Number(v) || 0), 0);
+        return total / serie.length;
+    }
+
+    function _dashboardSeriesPromedio(chartData) {
+        return [
+            { key: 'facturado', label: 'Facturado', color: '#007bff' },
+            { key: 'ingresos', label: 'Ingresos', color: '#0f7b78' },
+            { key: 'gastos', label: 'Gastos', color: '#dc3545' },
+        ].map(s => {
+            const value = _dashboardPromedioSerie(chartData[s.key]);
+            return value == null ? null : { ...s, value, texto: `Prom. ${fmt(value)}` };
+        }).filter(Boolean);
+    }
+
+    const _dashboardPromediosPlugin = {
+        id: 'dashboardPromedios',
+        afterDatasetsDraw(chart, _args, opts) {
+            const series = Array.isArray(opts?.series) ? opts.series : [];
+            const { ctx, chartArea, scales } = chart;
+            const yScale = scales?.y;
+            if (!series.length || !chartArea || !yScale) return;
+
+            const items = series.map(s => ({
+                ...s,
+                y: yScale.getPixelForValue(s.value),
+            })).filter(s => Number.isFinite(s.y));
+            if (!items.length) return;
+
+            items.sort((a, b) => a.y - b.y);
+            const minGap = 14;
+            items.forEach(it => { it.labelY = it.y - 8; });
+            for (let i = 1; i < items.length; i++) {
+                if (items[i].labelY - items[i - 1].labelY < minGap) {
+                    items[i].labelY = items[i - 1].labelY + minGap;
+                }
+            }
+            const overflow = items[items.length - 1].labelY - (chartArea.bottom - 8);
+            if (overflow > 0) items.forEach(it => { it.labelY -= overflow; });
+            if (items[0].labelY < chartArea.top + 8) {
+                const shift = (chartArea.top + 8) - items[0].labelY;
+                items.forEach(it => { it.labelY += shift; });
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
+            ctx.clip();
+            items.forEach(it => {
+                ctx.beginPath();
+                ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = it.color;
+                ctx.lineWidth = 1.5;
+                ctx.moveTo(chartArea.left, it.y);
+                ctx.lineTo(chartArea.right, it.y);
+                ctx.stroke();
+
+                ctx.font = '600 10px Inter, Roboto, sans-serif';
+                const tw = ctx.measureText(it.texto).width;
+                const padX = 4;
+                const boxW = tw + padX * 2;
+                const boxH = 14;
+                const x = Math.max(chartArea.left + 2, chartArea.right - boxW - 4);
+                const y = it.labelY;
+                ctx.setLineDash([]);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.fillRect(x, y - boxH / 2, boxW, boxH);
+                ctx.fillStyle = it.color;
+                ctx.textBaseline = 'middle';
+                ctx.textAlign = 'left';
+                ctx.fillText(it.texto, x + padX, y);
+            });
+            ctx.restore();
+        },
+    };
+
     function _dashboardChartDatasets(data, acumulado, proyeccion) {
         const facturadoColor = acumulado ? 'rgba(0, 123, 255, 0.25)' : 'rgba(0, 123, 255, 0.75)';
         const ingresosColor = acumulado ? 'rgba(15, 123, 120, 0.25)' : 'rgba(15, 123, 120, 0.75)';
@@ -9426,6 +9513,7 @@
                 labels: chartData.labels,
                 datasets: _dashboardChartDatasets(chartData, acumulado, proyeccion),
             },
+            plugins: [_dashboardPromediosPlugin],
             options: {
                 responsive: true,
                 maintainAspectRatio: true,
@@ -9440,6 +9528,7 @@
                             },
                         },
                     },
+                    dashboardPromedios: { series: _dashboardSeriesPromedio(chartData) },
                 },
                 scales: {
                     x: {
@@ -9452,6 +9541,7 @@
                         ticks: { callback: v => fmt(v), font: { size: 10 } },
                         grid: { color: '#eef1f3' },
                         stacked: false,
+                        grace: '8%',
                     },
                 },
                 ...(acumulado ? {} : {
@@ -16724,6 +16814,7 @@
     let _personalMeta = null;
 
     const PERSONAS_COLUMNAS_KEY = 'personasColumnasVisibles';
+    const PERSONAS_ESTADO_KEY = 'personasFiltroEstado';
     const PERSONAS_COLUMNAS = [
         { id: 'avatar', label: 'Foto' },
         { id: 'rut', label: 'RUT' },
@@ -16834,9 +16925,46 @@
         } catch (_) { _ufHoyPersonal = null; }
         document.getElementById('trabSueldoUf')?.addEventListener('input', actualizarSueldoClpRef);
         initPersonasColumnasPicker();
+        initFiltroPersonasEstado();
         await cargarPersonal();
         aplicarVisibilidadColumnasPersonas();
         await cargarLiquidaciones();
+    }
+
+    function initFiltroPersonasEstado() {
+        const sel = document.getElementById('filtroPersonasEstado');
+        if (!sel) return;
+        let valor = 'activo';
+        try {
+            const raw = localStorage.getItem(PERSONAS_ESTADO_KEY);
+            if (raw === 'activo' || raw === 'archivado' || raw === '') valor = raw;
+        } catch (_) {}
+        sel.value = valor;
+    }
+
+    function onFiltroPersonasEstadoChange() {
+        const sel = document.getElementById('filtroPersonasEstado');
+        try { localStorage.setItem(PERSONAS_ESTADO_KEY, sel ? sel.value : 'activo'); } catch (_) {}
+        renderTablaPersonas();
+    }
+
+    function personaArchivada(t) {
+        return t && t.activo === false;
+    }
+
+    function personasFiltradas() {
+        const trabajadores = _personalMeta?.trabajadores || [];
+        const filtro = document.getElementById('filtroPersonasEstado')?.value ?? 'activo';
+        if (filtro === 'activo') return trabajadores.filter(t => !personaArchivada(t));
+        if (filtro === 'archivado') return trabajadores.filter(t => personaArchivada(t));
+        return trabajadores;
+    }
+
+    function mensajePersonasVacias() {
+        const filtro = document.getElementById('filtroPersonasEstado')?.value ?? 'activo';
+        if (filtro === 'archivado') return 'Sin personas archivadas';
+        if (filtro === 'activo') return 'Sin personas activas';
+        return 'Sin personas registradas';
     }
 
     function actualizarSueldoClpRef() {
@@ -16856,14 +16984,20 @@
         _personalMeta = data;
         // Personal cambió: invalida el caché de firmantes de propuestas.
         _propFirmantesCache = null;
-        const trabajadores = data.trabajadores || [];
+        renderTablaPersonas();
+    }
+
+    function renderTablaPersonas() {
+        const trabajadores = personasFiltradas();
         document.getElementById('tabla-trabajadores').innerHTML = trabajadores.length
-            ? trabajadores.map(t => `<tr class="${t.activo === false ? 'text-muted' : ''}">
+            ? trabajadores.map(t => {
+                const archivada = personaArchivada(t);
+                return `<tr class="${archivada ? 'text-muted' : ''}">
                 <td class="text-nowrap" data-col="avatar">${avatarHtml(fotoUrlTrabajador(t), 'avatar-round-sm')}</td>
                 <td class="text-nowrap" data-col="rut">${esc(t.rut)}</td>
                 <td data-col="nombres">${esc(t.nombres)}</td>
                 <td class="text-nowrap" data-col="rol">${t.rol === 'admin' ? '<span class="badge bg-success-subtle text-success border">Admin</span>' : '<span class="badge bg-light text-dark border">Trabajador</span>'}</td>
-                <td class="text-nowrap" data-col="estado">${t.activo === false ? '<span class="badge bg-secondary-subtle text-secondary border">Inactivo</span>' : '<span class="badge badge-activo">Activo</span>'}</td>
+                <td class="text-nowrap" data-col="estado">${archivada ? '<span class="badge badge-archivado">Archivado</span>' : '<span class="badge badge-activo">Activo</span>'}</td>
                 <td data-col="ap_paterno">${esc(t.apellido_paterno)}</td>
                 <td data-col="ap_materno">${esc(t.apellido_materno || '—')}</td>
                 <td class="text-nowrap" data-col="fecha_ingreso">${fmtFecha(t.fecha_ingreso)}</td>
@@ -16879,13 +17013,14 @@
                 <td class="small text-muted" data-col="cuenta_gasto">${esc(t.cuenta_gasto)}</td>
                 <td class="text-end">
                     <span class="acciones-inline">
-                        <button class="btn btn-outline-secondary btn-accion" onclick="toggleActivoTrabajador(${t.id}, ${t.activo === false ? 'true' : 'false'})" title="${t.activo === false ? 'Activar' : 'Desactivar'}"><i class="fa-solid ${t.activo === false ? 'fa-user-check' : 'fa-user-slash'}"></i></button>
+                        <button class="btn btn-outline-secondary btn-accion" onclick="toggleActivoTrabajador(${t.id}, ${archivada ? 'true' : 'false'})" title="${archivada ? 'Restaurar' : 'Archivar'}"><i class="fa-solid ${archivada ? 'fa-box-open' : 'fa-box-archive'}"></i></button>
                         <button class="btn btn-outline-secondary btn-accion" onclick="abrirTrabajadorModal(${t.id})" title="Editar"><i class="fa-solid fa-pen"></i></button>
                         <button class="btn btn-outline-danger btn-accion" onclick="borrarTrabajador(${t.id})" title="Borrar"><i class="fa-solid fa-trash"></i></button>
                     </span>
                 </td>
-            </tr>`).join('')
-            : '<tr class="tabla-empty"><td colspan="19" class="text-center text-muted py-4">Sin personas registradas</td></tr>';
+            </tr>`;
+            }).join('')
+            : `<tr class="tabla-empty"><td colspan="19" class="text-center text-muted py-4">${mensajePersonasVacias()}</td></tr>`;
         aplicarVisibilidadColumnasPersonas();
     }
 

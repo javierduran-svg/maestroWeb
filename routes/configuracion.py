@@ -93,7 +93,7 @@ def auth_login():
     if not trabajador or not _verificar_password(trabajador, password):
         return jsonify({'error': 'Credenciales inválidas'}), 401
     if not _flag_trabajador(trabajador, 'activo', True):
-        return jsonify({'error': 'Esta cuenta está desactivada'}), 403
+        return jsonify({'error': 'Esta cuenta está archivada'}), 403
 
     _establecer_sesion_trabajador(trabajador)
     return jsonify({'mensaje': 'Sesión iniciada', 'usuario': _trabajador_auth_dict(trabajador)})

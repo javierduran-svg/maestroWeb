@@ -183,7 +183,7 @@ def cambiar_activo_trabajador(trabajador_id):
     trabajador.activo = nuevo
     db.session.commit()
     return jsonify({
-        'mensaje': 'Trabajador activado' if nuevo else 'Trabajador desactivado',
+        'mensaje': 'Trabajador restaurado' if nuevo else 'Trabajador archivado',
         'trabajador': _trabajador_a_dict(trabajador),
     })
 

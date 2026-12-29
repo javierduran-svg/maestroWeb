@@ -44,7 +44,7 @@ def create_app(config_name=None):
         usuario = _usuario_sesion()
         if usuario is not None and not _flag_trabajador(usuario, 'activo', True):
             session.clear()
-            return jsonify({'error': 'Cuenta desactivada'}), 401
+            return jsonify({'error': 'Cuenta archivada'}), 401
         return None
 
     return app
