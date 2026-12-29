@@ -1377,6 +1377,11 @@
         }
         .tabla-dashboard-ep-grid tbody tr.ep-tracking-nuevo-proyecto td { border-top: 2px solid #dee2e6; }
         .tabla-dashboard-ep-grid tbody tr td.ep-track-col-proyecto { font-weight: 600; color: var(--teal-green); }
+        .tabla-dashboard-ep-grid tfoot td {
+            background: #f8f9fa;
+            font-weight: 600;
+            border-top: 2px solid #dee2e6;
+        }
         .mov-sel-hint { font-size: 0.75rem; color: #868e96; }
         .table-proyectos tbody tr.proyecto-row { cursor: pointer; }
         .table-proyectos tbody tr.proyecto-row:hover > td { background-color: #f2f6f6 !important; }
@@ -3639,6 +3644,7 @@
                                 </tr>
                             </thead>
                             <tbody id="tabla-dashboard-ep-programados-body"><tr><td colspan="6" class="text-center text-muted py-3">Cargando…</td></tr></tbody>
+                            <tfoot id="tabla-dashboard-ep-programados-foot"></tfoot>
                         </table>
                     </div>
                 </div>
@@ -3674,6 +3680,7 @@
                                 </tr>
                             </thead>
                             <tbody id="tabla-dashboard-ep-enviados-body"><tr><td colspan="6" class="text-center text-muted py-3">Cargando…</td></tr></tbody>
+                            <tfoot id="tabla-dashboard-ep-enviados-foot"></tfoot>
                         </table>
                     </div>
                 </div>
@@ -3694,6 +3701,7 @@
                                 <tr>
                                     <th class="mov-th-sort ep-track-col-proyecto" data-col="proyecto" onclick="ordenarEpDash('facturados','proyecto')">Proyecto <i class="fa-solid fa-sort sort-icon"></i></th>
                                     <th class="mov-th-sort ep-col-num" data-col="numero_ep" onclick="ordenarEpDash('facturados','numero_ep')">N° EP <i class="fa-solid fa-sort sort-icon"></i></th>
+                                    <th class="mov-th-sort ep-col-num" data-col="numero_factura" onclick="ordenarEpDash('facturados','numero_factura')">N° Factura <i class="fa-solid fa-sort sort-icon"></i></th>
                                     <th class="mov-th-sort text-end ep-col-uf" data-col="monto_uf" onclick="ordenarEpDash('facturados','monto_uf')">UF <i class="fa-solid fa-sort sort-icon"></i></th>
                                     <th class="mov-th-sort text-end ep-col-uf" data-col="valor_uf" onclick="ordenarEpDash('facturados','valor_uf')">Valor UF <i class="fa-solid fa-sort sort-icon"></i></th>
                                     <th class="mov-th-sort text-end ep-col-monto" data-col="monto" onclick="ordenarEpDash('facturados','monto')">Monto <i class="fa-solid fa-sort sort-icon"></i></th>
@@ -3702,13 +3710,15 @@
                                 <tr class="mov-filtros">
                                     <th class="ep-track-col-proyecto"><select class="form-select mov-filtro" id="filtroEpFactProyecto" onchange="renderEpDashTable('facturados')"><option value="">Todos</option></select></th>
                                     <th class="ep-col-num"><input type="text" class="form-control mov-filtro text-center" id="filtroEpFactNumero" placeholder="N°" oninput="debounceRenderEpDash('facturados')"></th>
+                                    <th class="ep-col-num"><input type="text" class="form-control mov-filtro text-center" id="filtroEpFactFactura" placeholder="Factura" oninput="debounceRenderEpDash('facturados')"></th>
                                     <th class="ep-col-uf"><input type="text" class="form-control mov-filtro text-end" id="filtroEpFactUf" placeholder="UF" oninput="debounceRenderEpDash('facturados')"></th>
                                     <th class="ep-col-uf"><input type="text" class="form-control mov-filtro text-end" id="filtroEpFactValorUf" placeholder="Valor" oninput="debounceRenderEpDash('facturados')"></th>
                                     <th class="ep-col-monto"><input type="text" class="form-control mov-filtro text-end" id="filtroEpFactMonto" placeholder="Monto" oninput="debounceRenderEpDash('facturados')"></th>
                                     <th class="ep-col-fecha"><input type="text" class="form-control mov-filtro cell-edit-date" id="filtroEpFactFecha" placeholder="dd-mm-aaaa" oninput="debounceRenderEpDash('facturados')"></th>
                                 </tr>
                             </thead>
-                            <tbody id="tabla-dashboard-ep-facturados-body"><tr><td colspan="6" class="text-center text-muted py-3">Cargando…</td></tr></tbody>
+                            <tbody id="tabla-dashboard-ep-facturados-body"><tr><td colspan="7" class="text-center text-muted py-3">Cargando…</td></tr></tbody>
+                            <tfoot id="tabla-dashboard-ep-facturados-foot"></tfoot>
                         </table>
                     </div>
                 </div>
@@ -7766,6 +7776,7 @@
             statuses: ['Programado'],
             bodyId: 'tabla-dashboard-ep-programados-body',
             tableId: 'tabla-dashboard-ep-programados',
+            footId: 'tabla-dashboard-ep-programados-foot',
             contadorId: 'epProgContador',
             cols: 6,
             dateField: 'fecha_movimiento',
@@ -7783,6 +7794,7 @@
             statuses: ['Enviado'],
             bodyId: 'tabla-dashboard-ep-enviados-body',
             tableId: 'tabla-dashboard-ep-enviados',
+            footId: 'tabla-dashboard-ep-enviados-foot',
             contadorId: 'epEnvContador',
             cols: 6,
             dateField: 'fecha_estado_pago',
@@ -7800,13 +7812,16 @@
             statuses: ['Facturado'],
             bodyId: 'tabla-dashboard-ep-facturados-body',
             tableId: 'tabla-dashboard-ep-facturados',
+            footId: 'tabla-dashboard-ep-facturados-foot',
             contadorId: 'epFactContador',
-            cols: 6,
+            cols: 7,
             dateField: 'fecha_facturacion',
+            showFactura: true,
             emptyMsg: 'Sin estados de pago facturados',
             filtroIds: {
                 proyecto: 'filtroEpFactProyecto',
                 numero_ep: 'filtroEpFactNumero',
+                numero_factura: 'filtroEpFactFactura',
                 monto_uf: 'filtroEpFactUf',
                 valor_uf: 'filtroEpFactValorUf',
                 monto: 'filtroEpFactMonto',
@@ -7825,9 +7840,11 @@
     async function cargarSeguimientoEstadosPago() {
         Object.values(EP_DASH_TABLES).forEach(cfg => {
             const tbody = document.getElementById(cfg.bodyId);
+            const tfoot = document.getElementById(cfg.footId);
             if (tbody) {
                 tbody.innerHTML = `<tr><td colspan="${cfg.cols}" class="text-center text-muted py-3">Cargando…</td></tr>`;
             }
+            if (tfoot) tfoot.innerHTML = '';
         });
         const url = '/api/dashboard/estados-pago';
         let filas = [];
@@ -7878,6 +7895,7 @@
         return {
             proyecto: val(ids.proyecto),
             numero_ep: val(ids.numero_ep).trim(),
+            numero_factura: val(ids.numero_factura).trim(),
             status_pago: val(ids.status_pago),
             monto_uf: val(ids.monto_uf).trim(),
             valor_uf: val(ids.valor_uf).trim(),
@@ -7894,6 +7912,10 @@
         if (filtro.numero_ep) {
             const n = f.numero_ep != null ? String(f.numero_ep) : '';
             if (!n.includes(filtro.numero_ep)) return false;
+        }
+        if (filtro.numero_factura) {
+            const n = String(f.numero_factura || '').toLowerCase();
+            if (!n.includes(filtro.numero_factura.toLowerCase())) return false;
         }
         if (filtro.monto_uf) {
             const needle = filtro.monto_uf.replace(/\./g, '').replace(',', '.');
@@ -7920,6 +7942,7 @@
     function getterEpDash(f, col) {
         if (col === 'proyecto') return (f.proyecto || 'Sin proyecto').toLowerCase();
         if (col === 'numero_ep') return f.numero_ep != null ? Number(f.numero_ep) : -Infinity;
+        if (col === 'numero_factura') return f.numero_factura || '';
         if (col === 'monto' || col === 'monto_uf' || col === 'valor_uf') return Number(f[col]) || 0;
         if (col === 'status_pago') return f.status_pago || '';
         if (col === 'fecha_estado_pago') return f.fecha_estado_pago || f.fecha_movimiento || '';
@@ -7945,6 +7968,7 @@
         const cfg = EP_DASH_TABLES[key];
         if (!cfg) return;
         const tbody = document.getElementById(cfg.bodyId);
+        const tfoot = document.getElementById(cfg.footId);
         const contador = document.getElementById(cfg.contadorId);
         if (!tbody) return;
         const base = filasEpDashPorTabla(key);
@@ -7961,6 +7985,23 @@
                     : `${filtradas.length} de ${base.length}`;
         }
         actualizarIconosOrdenEpDash(key);
+        const hayUf = filtradas.some(f => f.monto_uf != null && f.monto_uf !== '');
+        const totalUf = filtradas.reduce((s, f) => s + (Number(f.monto_uf) || 0), 0);
+        const totalMonto = filtradas.reduce((s, f) => s + (Number(f.monto) || 0), 0);
+        const ufTotalTxt = hayUf
+            ? totalUf.toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
+            : '—';
+        if (tfoot) {
+            tfoot.innerHTML = `<tr>
+                <td>Total</td>
+                <td></td>
+                ${cfg.showFactura ? '<td></td>' : ''}
+                <td class="text-end ep-col-uf">${esc(ufTotalTxt)}</td>
+                <td></td>
+                <td class="text-end ep-col-monto">${fmtMontoMov(totalMonto)}</td>
+                <td></td>
+            </tr>`;
+        }
         if (!filtradas.length) {
             tbody.innerHTML = `<tr><td colspan="${cfg.cols}" class="text-center text-muted py-3">${
                 base.length ? 'Sin coincidencias con los filtros' : cfg.emptyMsg
@@ -7983,9 +8024,13 @@
             const fechaMostrada = dateField === 'fecha_estado_pago'
                 ? (f.fecha_estado_pago || f.fecha_movimiento)
                 : f[dateField];
+            const facturaCell = cfg.showFactura
+                ? `<td class="ep-col-num">${esc(f.numero_factura || '—')}</td>`
+                : '';
             return `<tr class="${nuevoGrupo ? 'ep-tracking-nuevo-proyecto' : ''}">
                 <td class="ep-track-col-proyecto" title="${esc(proyecto)}"><span class="ep-proyecto-cell">${esc(proyecto)}</span></td>
                 <td class="ep-col-num">${f.numero_ep != null ? esc(f.numero_ep) : '—'}</td>
+                ${facturaCell}
                 <td class="text-end ep-col-uf">${esc(ufTxt)}</td>
                 <td class="text-end ep-col-uf">${esc(valorUfTxt)}</td>
                 <td class="text-end ep-col-monto">${fmtMontoMov(f.monto)}</td>
@@ -8010,7 +8055,7 @@
         const disponible = table.parentElement?.clientWidth || table.offsetWidth;
 
         table.classList.add('ep-grid-midiendo');
-        const filas = [...table.querySelectorAll('thead tr, tbody tr')]
+        const filas = [...table.querySelectorAll('thead tr, tbody tr, tfoot tr')]
             .filter(tr => tr.children.length === ths.length);
         const naturales = ths.map((_, i) => {
             let w = 0;
