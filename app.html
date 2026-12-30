@@ -5866,6 +5866,7 @@
     let _liqVista = 'planilla';
     let _liqResumenData = null;
     let _proySelectList = [];
+    let _proySelectListTodos = [];
     let _cuentasGasto = [];
     let _cuentasCache = [];
     let _serviciosCache = [];
@@ -7394,6 +7395,7 @@
         actualizarBrandingEmpresa();
         renderMenuEmpresas();
         _proySelectList = [];
+        _proySelectListTodos = [];
         _cuentasCache = [];
         _cuentasGasto = [];
         const dd = bootstrap.Dropdown.getInstance(document.getElementById('btnEmpresaActiva'));
@@ -10538,6 +10540,26 @@
         return _proySelectList;
     }
 
+    async function fetchProyectosLibro(force = false) {
+        if (!force && _proySelectListTodos.length) return _proySelectListTodos;
+        const data = await (await apiFetch('/api/proyectos?per_page=500&sort=nombre&order=asc')).json();
+        _proySelectListTodos = data.items || [];
+        return _proySelectListTodos;
+    }
+
+    function etiquetaProyectoSelect(p) {
+        if (!p) return '';
+        return p.status && p.status !== 'Activo' ? `${p.nombre} (archivado)` : p.nombre;
+    }
+
+    function optsSelectProyectoMov(proys, m) {
+        const items = (proys || []).map(p => ({ id: p.id, nombre: etiquetaProyectoSelect(p) }));
+        if (m?.proyecto_id && !items.some(p => String(p.id) === String(m.proyecto_id))) {
+            items.unshift({ id: m.proyecto_id, nombre: m.proyecto || `#${m.proyecto_id}` });
+        }
+        return optsSelect(items, 'id', 'nombre', m?.proyecto_id, '— Admin —');
+    }
+
     function proyFiltrosActivos() {
         const f = leerFiltrosProyectos();
         return !!(f.id || f.nombre || f.cliente_id || f.servicio || f.superficie || f.status
@@ -11902,6 +11924,7 @@
     async function refrescarProyectos(proyectoId) {
         if (proyectoId) _proyectoExpandido = Number(proyectoId);
         _proySelectList = [];
+        _proySelectListTodos = [];
         await listarProyectos();
         refrescarDashboardsActivos();
         if (_vistaActual === 'movimientos') listarMovimientos();
@@ -15260,9 +15283,9 @@
         const vOrigen = origenSel.value, vDestino = destinoSel.value, vProy = proySel.value, vStatus = statusSel.value;
         origenSel.innerHTML = '<option value="">Todos</option>' + _cuentasCache.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('');
         destinoSel.innerHTML = '<option value="">Todos</option>' + _cuentasCache.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('');
-        const proys = await fetchProyectosSelect();
+        const proys = await fetchProyectosLibro();
         proySel.innerHTML = '<option value="">Todos</option><option value="__admin__">— Admin —</option>'
-            + proys.map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('');
+            + proys.map(p => `<option value="${p.id}">${esc(etiquetaProyectoSelect(p))}</option>`).join('');
         const statusValues = [..._statusPagoCache, ..._statusGastoCache.map(s => s.value).filter(Boolean)];
         const statusUnicos = [...new Set(statusValues)];
         statusSel.innerHTML = '<option value="">Todos</option>' + statusUnicos.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
@@ -15401,7 +15424,7 @@
 
     async function renderMovimientos() {
         const seq = ++_movFetchSeq;
-        const proys = await fetchProyectosSelect();
+        const proys = await fetchProyectosLibro();
         const data = await cargarMovimientosCompletos(buildMovimientosQueryParams());
         if (seq !== _movFetchSeq) return;
         _movItems = data.items || [];
@@ -15438,7 +15461,7 @@
             return `<tr class="mov-row${issues.length ? ' mov-row-warning' : ''}${m.conciliado ? ' mov-row-conciliado' : ''}" data-id="${m.id}" data-clase="${claseRow}">
             <td class="text-center">${warnHtml}</td>
             <td data-field="fecha_movimiento">${inputFechaMov(m.fecha_movimiento, gc, true)}</td>
-            <td class="mov-col-proyecto" data-field="proyecto_id"><select class="form-select cell-edit fw-bold" onchange="${gc}">${optsSelect(proys, 'id', 'nombre', m.proyecto_id, '— Admin —')}</select></td>
+            <td class="mov-col-proyecto" data-field="proyecto_id"><select class="form-select cell-edit fw-bold" onchange="${gc}">${optsSelectProyectoMov(proys, m)}</select></td>
             <td class="mov-col-monto" data-field="monto"><input type="text" class="form-control cell-edit cell-edit-sm ${montoCls}" value="${esc(fmtMontoMov(m.monto))}" onchange="${gc}"></td>
             <td data-field="status_pago"${esEp ? ` class="${claseStatusPagoSelect(m.status_pago || 'Por enviar')}"` : ''}>${esEp
                 ? selectStatusPagoHtml(m.status_pago || 'Por enviar', gc)
@@ -15499,6 +15522,15 @@
         }
     }
 
+    function proyectoIdDesdeFilaMov(sel, cached) {
+        const val = sel?.value || null;
+        if (!val && cached?.proyecto_id) {
+            const tieneOpcion = [...(sel?.options || [])].some(o => String(o.value) === String(cached.proyecto_id));
+            if (!tieneOpcion) return cached.proyecto_id;
+        }
+        return val;
+    }
+
     function leerFilaMovimiento(id) {
         const row = document.querySelector(`#tabla-movimientos tr.mov-row[data-id="${id}"]`);
         if (!row) return null;
@@ -15514,7 +15546,7 @@
             descripcion: q('descripcion').querySelector('input').value,
             origen_id: q('origen_id').querySelector('select').value,
             destino_id: q('destino_id').querySelector('select').value,
-            proyecto_id: q('proyecto_id').querySelector('select').value || null,
+            proyecto_id: proyectoIdDesdeFilaMov(q('proyecto_id').querySelector('select'), cached),
             monto: parseMontoMov(q('monto').querySelector('input').value),
             numero_factura: q('numero_factura').querySelector('input').value || null,
             status_pago: isEstadoPago || isGasto ? statusCell.querySelector('select').value || null : undefined,
@@ -16366,7 +16398,7 @@
             } catch (_) { /* keep empty */ }
         }
         await recargarCuentasCache();
-        const proys = await fetchProyectosSelect();
+        const proys = await fetchProyectosLibro();
         const esEp = m.clase === 'estado_pago' || !!m.status_pago;
 
         document.getElementById('concEditMovId').value = m.id;
@@ -16385,8 +16417,12 @@
         document.getElementById('wrapConcEditFechaFact').classList.toggle('d-none', !esEp);
         toggleConcEditCesion();
 
+        const opcionesProy = [...proys];
+        if (m.proyecto_id && !opcionesProy.some(p => String(p.id) === String(m.proyecto_id))) {
+            opcionesProy.unshift({ id: m.proyecto_id, nombre: m.proyecto || `#${m.proyecto_id}`, status: 'Activo' });
+        }
         document.getElementById('concEditProyecto').innerHTML = '<option value="">— Admin —</option>'
-            + proys.map(p => `<option value="${p.id}"${p.id === m.proyecto_id ? ' selected' : ''}>${esc(p.nombre)}</option>`).join('');
+            + opcionesProy.map(p => `<option value="${p.id}"${String(p.id) === String(m.proyecto_id) ? ' selected' : ''}>${esc(etiquetaProyectoSelect(p))}</option>`).join('');
         document.getElementById('concEditOrigen').innerHTML = _cuentasCache.map(c =>
             `<option value="${c.id}"${c.id === m.origen_id ? ' selected' : ''}>${esc(c.nombre)}</option>`
         ).join('');
