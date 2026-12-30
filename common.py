@@ -46,6 +46,7 @@ from bootstrap import (
     uf_hoy as _uf_hoy,
     asegurar_empresa_default as _asegurar_empresa_default,
     _obtener_uf_para_fecha,
+    _obtener_utm_periodo,
     _guardar_uf,
     CUENTAS_INICIALES,
     UF_REFERENCIA_CLP,
@@ -1886,6 +1887,7 @@ def _calcular_montos_liquidacion(
     sueldo_uf = float(trabajador.sueldo_base_uf or 0)
     if sueldo_uf <= 0 and uf_clp:
         sueldo_uf, _ = _sueldo_base_clp_trabajador(trabajador, uf_clp)
+    utm_clp, _ = _obtener_utm_periodo(mes_liq, anio_liq, auto_fetch=True)
     montos = calcular_remuneracion(
         sueldo_base_uf=sueldo_uf,
         dias_trabajados=dias_trabajados,
@@ -1901,6 +1903,7 @@ def _calcular_montos_liquidacion(
         afecto_cesantia=_flag_trabajador(trabajador, 'afecto_cesantia', True),
         sis_cargo_trabajador=_flag_trabajador(trabajador, 'sis_cargo_trabajador', False),
         uf_fecha=uf_fecha,
+        utm_clp=utm_clp,
         aportes_empleador_fn=_calcular_aportes_empleador,
     )
     montos['detalle']['unidad_negocio'] = os.environ.get('EMPRESA_UNIDAD_NEGOCIO', 'CASA MATRIZ')

@@ -324,6 +324,150 @@ def _obtener_uf_para_fecha(
     return None, None, None
 
 
+_UTM_MEM_CACHE: dict[tuple[int, int], tuple[int, str]] = {}
+_UTM_SII_HTML_CACHE: dict[int, str] = {}
+_UTM_MESES_SII = (
+    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+)
+
+
+def _utm_fallidos_request() -> set:
+    """Períodos cuya consulta externa de UTM falló en este request."""
+    try:
+        from flask import g, has_request_context
+        if has_request_context():
+            fallidos = getattr(g, '_utm_fetch_fallidos', None)
+            if fallidos is None:
+                fallidos = set()
+                g._utm_fetch_fallidos = fallidos
+            return fallidos
+    except Exception:
+        pass
+    return set()
+
+
+def _parse_utm_valor(raw) -> int | None:
+    if raw is None:
+        return None
+    if isinstance(raw, (int, float)):
+        valor = int(round(float(raw)))
+        return valor if valor > 0 else None
+    texto = str(raw).strip()
+    if not texto or texto in ('&nbsp;', '-'):
+        return None
+    try:
+        valor = int(round(float(texto.replace('.', '').replace(',', '.'))))
+    except ValueError:
+        return None
+    return valor if valor > 0 else None
+
+
+def _fetch_utm_mindicador(mes: int, anio: int) -> int | None:
+    try:
+        resp = requests.get(
+            f'https://mindicador.cl/api/utm/01-{int(mes):02d}-{int(anio)}',
+            timeout=_UF_FETCH_TIMEOUT,
+        )
+        resp.raise_for_status()
+        serie = resp.json().get('serie') or []
+        if not serie:
+            return None
+        punto = serie[0]
+        fecha_txt = str(punto.get('fecha') or '')
+        if len(fecha_txt) >= 7:
+            if int(fecha_txt[0:4]) != int(anio) or int(fecha_txt[5:7]) != int(mes):
+                return None
+        return _parse_utm_valor(punto.get('valor'))
+    except Exception as exc:
+        logger.debug('UTM mindicador falló para %02d/%s: %s', mes, anio, exc)
+    return None
+
+
+def _parse_utm_sii_html(html: str, mes: int) -> int | None:
+    """Extrae la UTM mensual del HTML anual de sii.cl/valores_y_fechas/utm/."""
+    mes_nombre = _UTM_MESES_SII[int(mes) - 1]
+    match = re.search(
+        rf'<th>\s*{mes_nombre}\s*</th>\s*<td>\s*([^<]*)</td>',
+        html,
+        re.IGNORECASE,
+    )
+    if not match:
+        return None
+    return _parse_utm_valor(match.group(1))
+
+
+def _fetch_utm_sii_html_anio(anio: int) -> str | None:
+    cached = _UTM_SII_HTML_CACHE.get(anio)
+    if cached is not None:
+        return cached
+    try:
+        url = f'https://www.sii.cl/valores_y_fechas/utm/utm{anio}.htm'
+        resp = requests.get(
+            url,
+            timeout=_UF_FETCH_TIMEOUT,
+            headers={'User-Agent': 'bgreenERP/1.0'},
+        )
+        resp.raise_for_status()
+        _UTM_SII_HTML_CACHE[anio] = resp.text
+        return resp.text
+    except Exception as exc:
+        logger.debug('UTM SII HTML falló para %s: %s', anio, exc)
+    return None
+
+
+def _fetch_utm_sii(mes: int, anio: int) -> int | None:
+    html = _fetch_utm_sii_html_anio(anio)
+    if not html:
+        return None
+    try:
+        return _parse_utm_sii_html(html, mes)
+    except Exception as exc:
+        logger.debug('UTM SII parse falló para %02d/%s: %s', mes, anio, exc)
+    return None
+
+
+def _fetch_utm_externa(mes: int, anio: int) -> tuple[int | None, str | None]:
+    clave = (int(anio), int(mes))
+    fallidos = _utm_fallidos_request()
+    if clave in fallidos:
+        return None, None
+    valor = _fetch_utm_sii(mes, anio)
+    if valor is not None:
+        return valor, 'sii'
+    valor = _fetch_utm_mindicador(mes, anio)
+    if valor is not None:
+        return valor, 'mindicador'
+    fallidos.add(clave)
+    return None, None
+
+
+def _obtener_utm_periodo(
+    mes: int,
+    anio: int,
+    auto_fetch: bool = True,
+) -> tuple[int | None, str | None]:
+    """UTM del período: caché, tabla local, sii.cl y luego mindicador.cl."""
+    clave = (int(anio), int(mes))
+    cached = _UTM_MEM_CACHE.get(clave)
+    if cached is not None:
+        return cached
+
+    from remuneraciones import utm_periodo
+    valor_tabla = utm_periodo(mes, anio)
+    if valor_tabla:
+        _UTM_MEM_CACHE[clave] = (int(valor_tabla), 'tabla')
+        return int(valor_tabla), 'tabla'
+
+    if auto_fetch:
+        valor_ext, fuente_ext = _fetch_utm_externa(mes, anio)
+        if valor_ext is not None and fuente_ext is not None:
+            _UTM_MEM_CACHE[clave] = (int(valor_ext), fuente_ext)
+            logger.info('UTM %02d/%s obtenida desde %s: %s', mes, anio, fuente_ext, valor_ext)
+            return int(valor_ext), fuente_ext
+    return None, None
+
+
 def uf_hoy() -> dict:
     hoy = date.today()
     valor, fecha_usada, fuente = _obtener_uf_para_fecha(hoy, auto_fetch=True)

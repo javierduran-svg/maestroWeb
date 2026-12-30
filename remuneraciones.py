@@ -57,8 +57,8 @@ _TRAMOS_IMPUESTO = (
     (Decimal('310'), Decimal('999999'), Decimal('0.40'), Decimal('38.82')),
 )
 
-# UTM publicada por el SII. Meses posteriores se rechazan al generar la planilla
-# si no están en esta tabla.
+# UTM publicada por el SII. Si el mes no está en esta tabla, la planilla
+# consulta sii.cl y mindicador.cl antes de rechazar el cálculo.
 _UTM = {
     (2026, 1): 69751,
     (2026, 2): 69611,
@@ -71,6 +71,7 @@ _UTM = {
     (2026, 9): 71721,
     (2026, 10): 72151,
     (2026, 11): 72440,
+    (2026, 12): 72802,
 }
 
 

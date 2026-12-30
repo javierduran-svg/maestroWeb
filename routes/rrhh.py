@@ -12,6 +12,7 @@ from bootstrap import (
     cuentas_remuneracion as _cuentas_remuneracion,
     uf_hoy as _uf_hoy,
     _obtener_uf_para_fecha,
+    _obtener_utm_periodo,
     TIPOS_CONTRATO,
     SISTEMAS_SALUD,
     AFPS,
@@ -354,8 +355,6 @@ def generar_liquidaciones():
         if not trabajadores:
             return jsonify({'error': 'No hay trabajadores activos'}), 400
 
-        from remuneraciones import utm_periodo
-
         fecha_uf = _fecha_uf_planilla(mes, anio)
         uf_clp, fecha_uf_usada, _ = _obtener_uf_para_fecha(fecha_uf, auto_fetch=True)
         if uf_clp is None or fecha_uf_usada != fecha_uf:
@@ -366,10 +365,13 @@ def generar_liquidaciones():
                     'Regístrelo con POST /api/uf o verifique conexión a mindicador.cl / sii.cl.'
                 ),
             }), 400
-        utm_clp = utm_periodo(mes, anio)
+        utm_clp, utm_fuente = _obtener_utm_periodo(mes, anio, auto_fetch=True)
         if not utm_clp:
             return jsonify({
-                'error': f'No hay UTM tabulada para {mes:02d}/{anio}.',
+                'error': (
+                    f'No hay UTM para {mes:02d}/{anio}. '
+                    'Verifique conexión a sii.cl / mindicador.cl.'
+                ),
             }), 400
 
         generadas = []
@@ -415,6 +417,7 @@ def generar_liquidaciones():
                     **campos_extra,
                 )
                 db.session.add(liq)
+                db.session.flush()
 
             generadas.append(_liquidacion_a_dict(liq))
 
@@ -436,6 +439,8 @@ def generar_liquidaciones():
             'uf_clp': uf_clp,
             'uf_fecha': fecha_uf_usada.strftime('%Y-%m-%d'),
             'uf_fecha_referencia': fecha_uf.strftime('%Y-%m-%d'),
+            'utm_clp': utm_clp,
+            'utm_fuente': utm_fuente,
         }), 201
     except (ValueError, TypeError) as e:
         db.session.rollback()
